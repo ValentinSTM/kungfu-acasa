@@ -230,63 +230,126 @@
     return o;
   }
 
-  /* ---------- desen ---------- */
+  /* ---------- desen: personaj ilustrat ---------- */
   const NS = "http://www.w3.org/2000/svg";
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const pts = arr => arr.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const PAL = {
+    skin: "#eab98d", skinB: "#b88a66", hair: "#2a1c14",
+    top: "#cf4a31", topB: "#8e3020", topHi: "#e2654a",
+    pants: "#5a6584", pantsB: "#3b4360",
+    shoe: "#f2ece4", shoeB: "#b5ab9f", belt: "#e9b44c",
+    floor: "#3a2f29", prop: "#6a5547", propHi: "#7d6555"
+  };
+  const W = { ua: 11, fa: 9.5, th: 15.5, sh: 12.5 };
 
-  function build(svg, props, colors) {
+  function build(svg, props, view) {
     svg.setAttribute("viewBox", "0 0 200 200");
     svg.innerHTML = "";
-    const C = Object.assign({ body: "#f3ebe3", back: "#9c8f84", floor: "#3a2f29", prop: "#5a4a40", accent: "#e6b450" }, colors || {});
-    const g = el("g", {});
-    svg.appendChild(el("line", { x1: 8, y1: G + 4, x2: 192, y2: G + 4, stroke: C.floor, "stroke-width": 3, "stroke-linecap": "round" }));
+    const C = PAL;
+    const root = el("g", {});
+    svg.appendChild(root);
+    root.appendChild(el("line", { x1: 14, y1: G + 6, x2: 186, y2: G + 6, stroke: C.floor, "stroke-width": 2, "stroke-linecap": "round", opacity: .8 }));
+    const shadow = el("ellipse", { cy: G + 6, rx: 34, ry: 4.5, fill: "#000", opacity: .35 });
+    root.appendChild(shadow);
     (props || []).forEach(p => {
-      if (p.k === "wall") svg.appendChild(el("rect", { x: p.x - 4, y: 30, width: 6, height: G + 2 - 30, fill: C.prop, rx: 2 }));
+      if (p.k === "wall") { root.appendChild(el("rect", { x: p.x - 5, y: 26, width: 9, height: G + 6 - 26, fill: C.prop, rx: 3 })); }
       if (p.k === "chair") {
-        svg.appendChild(el("rect", { x: p.x, y: p.y, width: p.w, height: 6, fill: C.prop, rx: 2 }));
-        svg.appendChild(el("rect", { x: p.x + 2, y: p.y, width: 4, height: G + 4 - p.y, fill: C.prop }));
-        svg.appendChild(el("rect", { x: p.x + p.w - 6, y: p.y, width: 4, height: G + 4 - p.y, fill: C.prop }));
-        svg.appendChild(el("rect", { x: p.x + 2, y: p.y - 40, width: 4, height: 40, fill: C.prop }));
+        root.appendChild(el("rect", { x: p.x + 3, y: p.y - 42, width: 5, height: 44, fill: C.prop, rx: 2 }));
+        root.appendChild(el("rect", { x: p.x + 3, y: p.y, width: 5, height: G + 6 - p.y, fill: C.prop }));
+        root.appendChild(el("rect", { x: p.x + p.w - 8, y: p.y, width: 5, height: G + 6 - p.y, fill: C.prop }));
+        root.appendChild(el("rect", { x: p.x, y: p.y - 2, width: p.w, height: 8, fill: C.propHi, rx: 3 }));
       }
-      if (p.k === "block") svg.appendChild(el("rect", { x: p.x, y: G + 3 - p.h, width: p.w, height: p.h, fill: C.prop, rx: 2 }));
+      if (p.k === "block") root.appendChild(el("rect", { x: p.x, y: G + 6 - p.h, width: p.w, height: p.h, fill: C.propHi, rx: 3 }));
     });
-    svg.appendChild(g);
-    const st = (c, w) => ({ fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    const parts = {
-      l2: el("polyline", st(C.back, 7)), a2: el("polyline", st(C.back, 6)),
-      breath: el("circle", { fill: C.accent, opacity: .35, r: 0 }),
-      torso: el("path", st(C.body, 9)),
-      l1: el("polyline", st(C.body, 7)), a1: el("polyline", st(C.body, 6)),
-      head: el("circle", { r: L.HEAD, fill: C.body }),
-      h2: el("ellipse", { fill: C.back }), h1: el("ellipse", { fill: C.body })
+    const seg = (c, w) => el("line", { stroke: c, "stroke-width": w, "stroke-linecap": "round" });
+    const limb = (cU, cL, wU, wL, cEnd, wEnd) => {
+      const g = el("g", {}); const u = seg(cU, wU), l = seg(cL, wL), e = seg(cEnd, wEnd);
+      g.appendChild(u); g.appendChild(l); g.appendChild(e); return { g, u, l, e };
     };
-    ["l2", "a2", "h2", "breath", "torso", "l1", "a1", "h1", "head"].forEach(k => g.appendChild(parts[k]));
-    return { g, parts, C };
+    const front = view === "f";
+    const P = {
+      shadow,
+      l1: limb(C.pants, C.pants, W.th, W.sh, C.shoe, 7.5),
+      l2: limb(front ? C.pants : C.pantsB, front ? C.pants : C.pantsB, W.th, W.sh, front ? C.shoe : C.shoeB, 7.5),
+      a1: limb(C.top, C.top, W.ua, W.fa, C.skin, 9),
+      a2: limb(front ? C.top : C.topB, front ? C.top : C.topB, W.ua, W.fa, front ? C.skin : C.skinB, 9),
+      hips: el("path", { fill: C.pants, stroke: C.pants, "stroke-width": 4, "stroke-linejoin": "round" }),
+      torso: el("path", { fill: C.top, stroke: C.top, "stroke-width": 4, "stroke-linejoin": "round" }),
+      lapel: el("path", { fill: "none", stroke: C.topB, "stroke-width": 2, "stroke-linecap": "round", opacity: .8 }),
+      belt: seg(C.belt, 5.5), tail: seg(C.belt, 3.5),
+      neck: seg(C.skin, 8),
+      hair: el("circle", { r: 11.6, fill: C.hair }),
+      head: el("circle", { r: 10.6, fill: C.skin }),
+      e1: el("circle", { r: 1.4, fill: C.hair }), e2: el("circle", { r: 1.4, fill: C.hair }),
+      breath: el("circle", { fill: C.belt, opacity: .3, r: 0 })
+    };
+    const order = front
+      ? ["l1", "l2", "hips", "torso", "lapel", "belt", "tail", "breath", "a1", "a2", "neck", "hair", "head", "e1", "e2"]
+      : ["l2", "a2", "hips", "l1", "torso", "lapel", "belt", "tail", "breath", "neck", "hair", "head", "e1", "a1"];
+    order.forEach(k => root.appendChild(P[k].g || P[k]));
+    if (!front) P.e2.style.display = "none";
+    return { root, parts: P, C };
   }
 
+  const setL = (ln, a, b) => { ln.setAttribute("x1", a[0].toFixed(1)); ln.setAttribute("y1", a[1].toFixed(1)); ln.setAttribute("x2", b[0].toFixed(1)); ln.setAttribute("y2", b[1].toFixed(1)); };
+  const add = (a, d, k) => [a[0] + d[0] * k, a[1] + d[1] * k];
+
   function draw(ctx, p) {
-    const s = skeleton(p), P = ctx.parts;
-    const front = p.v === "f";
-    // în vederea din față ambele părți au aceeași culoare
-    P.l2.setAttribute("stroke", front ? ctx.C.body : ctx.C.back);
-    P.a2.setAttribute("stroke", front ? ctx.C.body : ctx.C.back);
-    P.h2.setAttribute("fill", front ? ctx.C.body : ctx.C.back);
-    P.l1.setAttribute("points", pts([s.H1, s.l1.j, s.l1.e]));
-    P.l2.setAttribute("points", pts([s.H2, s.l2.j, s.l2.e]));
-    P.a1.setAttribute("points", pts([s.S1, s.a1.j, s.a1.e]));
-    P.a2.setAttribute("points", pts([s.S2, s.a2.j, s.a2.e]));
-    const sh = front ? `M${s.S1[0]},${s.S1[1]} L${s.S2[0]},${s.S2[1]} M${s.H1[0]},${s.H1[1]} L${s.H2[0]},${s.H2[1]} ` : "";
-    P.torso.setAttribute("d", sh + `M${s.H[0]},${s.H[1]} Q${s.mid[0]},${s.mid[1]} ${s.S[0]},${s.S[1]}`);
-    P.head.setAttribute("cx", s.head[0]); P.head.setAttribute("cy", s.head[1]);
-    const hand = (e, end, r) => {
-      if (p.hand === "p") { e.setAttribute("rx", r * .6); e.setAttribute("ry", r * 1.2); }
-      else { e.setAttribute("rx", r); e.setAttribute("ry", r); }
-      e.setAttribute("cx", end[0]); e.setAttribute("cy", end[1]);
+    const s = skeleton(p), P = ctx.parts, front = p.v === "f";
+    const td = dir(p.t), pd = dir(p.t + 90);
+    // membre
+    const leg = (L, root, sol, side) => {
+      setL(L.u, root, sol.j); setL(L.l, sol.j, sol.e);
+      const fa = front ? sol.a[1] + (side < 0 ? 60 : -60) : sol.a[1] - 90;
+      setL(L.e, add(sol.e, dir(fa), -1.5), add(sol.e, dir(fa), front ? 6 : 9));
     };
-    hand(P.h1, s.a1.e, p.fs1 || 4.5); hand(P.h2, s.a2.e, p.fs2 || 4.5);
+    leg(P.l1, s.H1, s.l1, -1); leg(P.l2, s.H2, s.l2, 1);
+    const arm = (A, root, sol, fs) => {
+      setL(A.u, root, sol.j); setL(A.l, sol.j, sol.e);
+      const r = (fs || 4.5) * 2;
+      A.e.setAttribute("stroke-width", r.toFixed(1));
+      const ha = sol.a[1];
+      if (p.hand === "p") setL(A.e, add(sol.e, dir(ha), 1), add(sol.e, dir(ha), 5));
+      else setL(A.e, add(sol.e, dir(ha), 1.5), add(sol.e, dir(ha), 2));
+    };
+    arm(P.a1, s.S1, s.a1, p.fs1); arm(P.a2, s.S2, s.a2, p.fs2);
+    // trunchi
+    const ws = front ? 16 : 10, wh = front ? 13.5 : 9, wm = front ? 13 : 9.5;
+    const Sa = add(s.S, pd, ws), Sb = add(s.S, pd, -ws), Ha = add(s.H, pd, wh), Hb = add(s.H, pd, -wh);
+    const Ma = add(s.mid, pd, wm), Mb = add(s.mid, pd, -wm);
+    const f = v => v[0].toFixed(1) + "," + v[1].toFixed(1);
+    const Sa2 = add(Sa, td, -3), Sb2 = add(Sb, td, -3);
+    P.torso.setAttribute("d", `M${f(Sa2)} Q${f(Ma)} ${f(Ha)} L${f(Hb)} Q${f(Mb)} ${f(Sb2)} Q${f(add(s.S, td, 4))} ${f(Sa2)}Z`);
+    const Hl = add(add(s.H, pd, wh + 1), td, 3), Hr = add(add(s.H, pd, -wh - 1), td, 3);
+    const Hd = add(s.H, td, -8);
+    P.hips.setAttribute("d", `M${f(Hl)} L${f(Hr)} L${f(add(Hd, pd, -wh + 2))} L${f(add(Hd, pd, wh - 2))}Z`);
+    if (front) P.lapel.setAttribute("d", `M${f(add(s.S, pd, -6))} L${f(add(s.mid, pd, 1))} M${f(add(s.S, pd, 6))} L${f(add(s.mid, pd, -1))}`);
+    else P.lapel.setAttribute("d", `M${f(add(s.S, pd, ws - 3))} Q${f(add(s.mid, pd, wm - 2))} ${f(add(s.H, pd, wh - 2))}`);
+    const B = add(s.H, td, 7);
+    setL(P.belt, add(B, pd, wh + 1.5), add(B, pd, -wh - 1.5));
+    if (front) setL(P.tail, add(B, pd, -5), add(add(B, pd, -8), td, -12));
+    else setL(P.tail, add(B, pd, -wh), add(add(B, pd, -wh - 4), td, -12));
+    // cap
+    const hd = dir(p.t + (p.h || 0)), fw = dir(p.t + (p.h || 0) + 90);
+    setL(P.neck, s.S, add(s.S, hd, 6));
+    const hc = s.head;
+    const hairC = front ? add(hc, hd, 2.6) : add(add(hc, hd, 1.6), fw, -2.6);
+    P.hair.setAttribute("cx", hairC[0]); P.hair.setAttribute("cy", hairC[1]);
+    const headC = front ? add(hc, hd, -0.6) : add(hc, fw, 0.8);
+    P.head.setAttribute("cx", headC[0]); P.head.setAttribute("cy", headC[1]);
+    if (front) {
+      const e = add(headC, hd, 1);
+      const a = add(e, fw, -3.6), b = add(e, fw, 3.6);
+      P.e1.setAttribute("cx", a[0]); P.e1.setAttribute("cy", a[1]); P.e2.setAttribute("cx", b[0]); P.e2.setAttribute("cy", b[1]);
+    } else {
+      const e = add(add(headC, fw, 6), hd, 1.8);
+      P.e1.setAttribute("cx", e[0]); P.e1.setAttribute("cy", e[1]);
+    }
+    // umbra + respirație
+    P.shadow.setAttribute("cx", ((s.l1.e[0] + s.l2.e[0] + s.H[0]) / 3).toFixed(1));
     P.breath.setAttribute("r", p.br || 0);
-    P.breath.setAttribute("cx", (s.H[0] + s.S[0]) / 2); P.breath.setAttribute("cy", s.H[1] - 18);
+    const bc = add(s.mid, td, -4);
+    P.breath.setAttribute("cx", bc[0]); P.breath.setAttribute("cy", bc[1]);
   }
 
   /* ---------- motor de animație ---------- */
@@ -312,8 +375,8 @@
   function mount(svg, key, opt) {
     opt = opt || {};
     const def = A[key] || A.pauza;
-    const ctx = build(svg, def.props, opt.colors);
-    if (opt.mirror) ctx.g.parentNode.querySelectorAll(":scope > *").forEach(n => n.setAttribute("transform", "translate(200,0) scale(-1,1)"));
+    const ctx = build(svg, def.props, def.f[0].v);
+    if (opt.mirror) ctx.root.setAttribute("transform", "translate(200,0) scale(-1,1)");
     const a = { svg, def, ctx, t0: performance.now(), speed: opt.speed || 1, paused: false };
     draw(ctx, def.f[0]);
     // oprește animațiile vechi din același SVG
@@ -324,5 +387,5 @@
   }
 
   window.KFAnim = { mount, has: k => !!A[k], list: () => Object.keys(A),
-    pose: (svg, key, i) => { const d = A[key]; const c = build(svg, d.props); draw(c, d.f[i || 0]); } };
+    pose: (svg, key, i) => { const d = A[key]; const c = build(svg, d.props, d.f[0].v); draw(c, d.f[i || 0]); } };
 })();
