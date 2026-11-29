@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kung-Fu Acasă">
+<title>Kung-Fu Acasă — Antrenamentul de seară</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#14100e; --bg2:#1e1815; --card:#261f1b; --line:#3a2f29;
+  --tx:#f3ebe3; --mut:#b3a598; --red:#d64532; --red2:#a8321f;
+  --gold:#e6b450; --green:#5fb37a; --blue:#5a9bd6;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:16px 16px 24px;padding-top:calc(16px + env(safe-area-inset-top))}
+h1{font-size:1.45rem;letter-spacing:.3px}
+h2{font-size:1.15rem;margin:22px 0 10px}
+h3{font-size:1rem;margin-bottom:4px}
+p{color:var(--mut)}
+.muted{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.btn{display:block;width:100%;padding:15px 16px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:1.05rem;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--bg2);border:1px solid var(--line);color:var(--tx);font-weight:600}
+.btn.small{display:inline-block;width:auto;padding:9px 14px;font-size:.92rem}
+.chip{display:inline-block;white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:.82rem;color:var(--mut)}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.belt{display:flex;align-items:center;gap:12px}
+.beltbar{width:46px;height:14px;border-radius:4px;border:1px solid #0006;position:relative}
+.beltbar::after{content:"";position:absolute;right:8px;top:-3px;width:6px;height:20px;background:inherit;filter:brightness(.8);border-radius:2px}
+.xpbar{height:8px;background:var(--bg2);border-radius:8px;overflow:hidden;margin-top:8px}
+.xpbar>div{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:8px;transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.4rem}
+.stat span{font-size:.75rem;color:var(--mut)}
+.week{display:flex;justify-content:space-between;gap:4px;margin-top:6px}
+.wd{flex:1;text-align:center;font-size:.75rem;color:var(--mut)}
+.wd i{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);line-height:26px;font-style:normal;font-size:.9rem}
+.wd.done i{background:var(--green);border-color:var(--green);color:#0b1a10}
+.wd.today i{border-color:var(--gold)}
+.today-card{background:linear-gradient(160deg,#3a1d16,#261f1b 60%);border-color:#5a2c22}
+.today-card .big{font-size:2.1rem}
+.quote{font-style:italic;color:var(--gold);font-size:.95rem;border-left:3px solid var(--gold);padding-left:10px;margin:4px 0 2px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{width:54px;height:30px;border-radius:30px;background:var(--line);position:relative;flex-shrink:0;transition:.2s}
+.sw::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw.on{background:var(--green)}
+.sw.on::after{left:27px}
+.list .item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.ico{font-size:1.6rem;width:36px;text-align:center;flex-shrink:0}
+.daybtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+.daybtn.cur{border-color:var(--gold)}
+.lvl{display:flex;gap:8px}
+.lvl button{flex:1;padding:10px 6px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:.85rem}
+.lvl button.on{border-color:var(--red);background:#3a1d16}
+.lvl button b{display:block;font-size:1rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{aspect-ratio:1;border-radius:6px;background:var(--bg2);font-size:.65rem;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.cal .s1{background:#2f5a3c;color:#dff}
+.cal .s2{background:var(--green);color:#0b1a10;font-weight:700}
+.cal .beer{box-shadow:inset 0 -3px 0 var(--gold)}
+input[type=number]{font:inherit;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;width:110px;font-size:1.1rem}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:.75rem;color:var(--mut);opacity:.4}
+.badge.got{opacity:1;border-color:var(--gold);color:var(--tx)}
+.badge div{font-size:1.6rem}
+svg.chart{width:100%;height:auto;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#100c0bf2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:.72rem;color:var(--mut);padding:4px 12px;gap:2px}
+nav button span{font-size:1.35rem}
+nav button.on{color:var(--gold)}
+.view{display:none}
+.view.on{display:block}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+details summary{font-weight:700;cursor:pointer;list-style:none}
+details summary::after{content:" ▾";color:var(--mut)}
+details[open] summary{margin-bottom:8px}
+details p,details li{color:var(--mut);font-size:.93rem;margin-bottom:6px}
+details ul{padding-left:18px}
+/* Player */
+#player{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+#player.on{display:flex}
+.p-top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.9rem}
+.p-prog{height:5px;background:var(--bg2);border-radius:5px;margin:10px 0 0;overflow:hidden}
+.p-prog div{height:100%;background:var(--gold);transition:width .3s}
+.p-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;max-width:520px;margin:0 auto;width:100%}
+.p-phase{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+.p-icon{font-size:3.4rem;line-height:1}
+.p-name{font-size:1.6rem;font-weight:800}
+.p-desc{color:var(--mut);font-size:.98rem}
+.p-cue{color:var(--gold);font-size:.95rem}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.p-next{font-size:.88rem;color:var(--mut)}
+.p-ctrl{display:flex;gap:10px;max-width:520px;margin:0 auto;width:100%}
+.p-ctrl button{flex:1;padding:16px 0;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:1.3rem}
+.p-ctrl button.main{flex:2;background:var(--red);border-color:var(--red);color:#fff;font-weight:800;font-size:1.1rem}
+.work .p-phase{color:var(--red)} .rest .p-phase{color:var(--blue)} .warm .p-phase{color:var(--gold)} .cool .p-phase{color:var(--green)}
+#done{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
+#done.on{display:flex}
+#done .card{max-width:420px;width:100%;text-align:center}
+.rate{display:flex;gap:8px;margin:14px 0}
+.rate button{flex:1;padding:12px 4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:.85rem}
+.rate button div{font-size:1.5rem}
+.rate button.on{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--gold);color:#1a1205;padding:10px 16px;border-radius:12px;font-weight:700;z-index:40;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== AZI ===== -->
+<section class="view on" id="v-azi">
+  <div class="hdr">
+    <div>
+      <h1 id="greet">Bună seara, războinicule</h1>
+      <div class="muted" id="dateTxt"></div>
+    </div>
+    <div style="font-size:2rem">🥋</div>
+  </div>
+
+  <div class="card">
+    <div class="row between">
+      <div class="belt"><div class="beltbar" id="beltBar"></div><div><b id="beltName">Centura albă</b><div class="muted" id="beltNext"></div></div></div>
+      <div class="chip" id="xpChip">0 XP</div>
+    </div>
+    <div class="xpbar"><div id="xpFill" style="width:0"></div></div>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">0</b><span>🔥 zile la rând</span></div>
+      <div class="stat"><b id="stWeek">0/5</b><span>📅 săptămâna asta</span></div>
+      <div class="stat"><b id="stTotal">0</b><span>💪 antrenamente</span></div>
+    </div>
+    <div class="week" id="weekDots"></div>
+  </div>
+
+  <div class="card today-card">
+    <div class="row between"><span class="chip" id="todayChip">Azi</span><span class="chip" id="lvlChip">Nivel 1</span></div>
+    <div class="row" style="margin:12px 0 4px"><div class="big" id="todayIcon">🐯</div><div><h3 id="todayName" style="font-size:1.25rem"></h3><div class="muted" id="todayDesc"></div></div></div>
+    <div class="muted" id="todayMeta" style="margin-bottom:14px"></div>
+    <button class="btn" id="startBtn">▶ Începe antrenamentul</button>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sec" id="shortBtn">⚡ Zi grea? Doar 10 min</button>
+    </div>
+    <div class="muted" id="doneToday" style="margin-top:10px;text-align:center;display:none">✅ Ai făcut deja antrenamentul azi. Respect!</div>
+  </div>
+
+  <div class="card">
+    <div class="toggle">
+      <div><b>🍺🚫 Azi fără bere</b><div class="muted">Burta se topește mai mult în bucătărie decât pe covor. +10 XP</div></div>
+      <div class="sw" id="beerSw" role="switch" tabindex="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:6px">Gândul serii</div>
+    <div class="quote" id="quote"></div>
+  </div>
+</section>
+
+<!-- ===== PROGRAM ===== -->
+<section class="view" id="v-program">
+  <h1>Programul săptămânii</h1>
+  <p style="margin-top:6px">Fără sărituri — copiii dorm. Totul se face pe ~2×2 m de covor.</p>
+
+  <h2>Nivelul tău</h2>
+  <div class="lvl" id="lvlPick"></div>
+  <p class="muted" id="lvlInfo" style="margin-top:8px"></p>
+
+  <h2>Zilele</h2>
+  <div id="dayList"></div>
+
+  <h2>Biblioteca de exerciții</h2>
+  <div class="card list" id="exList"></div>
+</section>
+
+<!-- ===== PROGRES ===== -->
+<section class="view" id="v-progres">
+  <h1>Progresul tău</h1>
+
+  <h2>Ultimele 5 săptămâni</h2>
+  <div class="card">
+    <div class="cal" id="cal"></div>
+    <div class="row wrap" style="margin-top:10px;gap:12px">
+      <span class="muted"><span style="color:var(--green)">■</span> antrenament</span>
+      <span class="muted"><span style="color:#2f5a3c">■</span> varianta scurtă</span>
+      <span class="muted"><span style="color:var(--gold)">▁</span> fără bere</span>
+    </div>
+  </div>
+
+  <h2>Talia (cel mai bun indicator pentru burtă)</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px">Măsoară o dată pe săptămână, dimineața, la nivelul buricului, după expirare relaxată.</p>
+    <div class="row">
+      <input type="number" id="waistIn" inputmode="decimal" placeholder="cm" min="50" max="200" step="0.5">
+      <button class="btn small" id="waistBtn">Salvează</button>
+    </div>
+    <div id="waistChart" style="margin-top:12px"></div>
+    <div class="muted" id="waistTxt"></div>
+  </div>
+
+  <h2>Centuri și insigne</h2>
+  <div class="card">
+    <div class="list" id="beltList"></div>
+  </div>
+  <div class="badges" id="badges"></div>
+</section>
+
+<!-- ===== INFO ===== -->
+<section class="view" id="v-info">
+  <h1>Știință & setări</h1>
+
+  <h2>De ce funcționează</h2>
+  <details open>
+    <summary>🎯 Cât e „destul”?</summary>
+    <p>OMS recomandă adulților 150–300 min/săptămână de efort moderat (sau 75–150 min intens) <b>plus</b> exerciții de forță pentru grupele mari de mușchi de cel puțin 2 ori pe săptămână.</p>
+    <p>Programul de aici: ~20–25 min × 6 seri ≈ 130–150 min. Adaugă plimbări în timpul zilei și ești peste prag.</p>
+  </details>
+  <details>
+    <summary>🍺 Burta nu se „arde” cu abdomene</summary>
+    <p>Grăsimea nu se pierde local doar lucrând mușchii de sub ea. Ce merge: mișcare constantă (cardio + forță) și, mai ales, un deficit caloric — studiile arată că slăbirea prin dietă reduce grăsimea abdominală profundă indiferent dacă e însoțită de sport.</p>
+    <p>Concret: mai puțină bere și gustări seara, proteine la fiecare masă, somn bun. Sportul de aici construiește mușchi, postură și obiceiul.</p>
+  </details>
+  <details>
+    <summary>😴 E OK să faci sport la 21:00?</summary>
+    <p>Da. Meta-analizele arată că exercițiul de seară nu strică somnul — dacă are vreun efect, e unul ușor pozitiv. Excepția: efortul foarte intens terminat cu mai puțin de o oră înainte de culcare.</p>
+    <p>De aceea antrenamentele sunt moderate și se termină cu întinderi și respirație lentă. Ideal: termină pe la 21:30–21:45 dacă te culci după 22:30.</p>
+  </details>
+  <details>
+    <summary>🥋 De ce kung-fu?</summary>
+    <p>Pozițiile de bază — Ma Bu (călăreț), Gong Bu (arc), Xu Bu (pisică) — sunt antrenament izometric excelent pentru picioare, fesieri și trunchi. Loviturile lente cu control lucrează echilibrul și abdomenul fără impact și fără zgomot.</p>
+  </details>
+  <details>
+    <summary>⚠️ Siguranță (44 de ani)</summary>
+    <ul>
+      <li>Dacă n-ai mai făcut sport de mult, ai tensiune mare, probleme cardiace sau articulare — vorbește întâi cu medicul de familie.</li>
+      <li>Oprește-te imediat la durere în piept, amețeală sau lipsă de aer neobișnuită.</li>
+      <li>Durerea articulară (genunchi, umăr, spate) = semn să micșorezi amplitudinea. Febra musculară e normală primele 1–2 săptămâni.</li>
+      <li>Nu-ți ține respirația. Expiră la efort.</li>
+    </ul>
+  </details>
+
+  <h2>Setări</h2>
+  <div class="card">
+    <div class="toggle" style="margin-bottom:14px"><div><b>🔊 Bip-uri</b><div class="muted">Semnal discret la 3-2-1 (volum mic, copiii dorm)</div></div><div class="sw" id="swSound"></div></div>
+    <div class="toggle"><div><b>🗣 Voce</b><div class="muted">Citește numele exercițiului (dacă telefonul are voce română)</div></div><div class="sw" id="swVoice"></div></div>
+  </div>
+
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px">Datele stau doar pe telefonul tău. Exportă din când în când.</p>
+    <div class="row">
+      <button class="btn small sec" id="expBtn">⬇ Exportă</button>
+      <label class="btn small sec" style="cursor:pointer">⬆ Importă<input type="file" id="impIn" accept=".json" hidden></label>
+      <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
+    </div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v1.0</p>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-v="azi"><span>🏠</span>Azi</button>
+  <button data-v="program"><span>📜</span>Program</button>
+  <button data-v="progres"><span>📈</span>Progres</button>
+  <button data-v="info"><span>ℹ️</span>Info</button>
+</nav>
+
+<!-- ===== PLAYER ===== -->
+<div id="player">
+  <div class="p-top"><span id="pTitle">Antrenament</span><span id="pCount">1/20</span><button id="pClose" style="font-size:1.4rem;padding:4px 8px">✕</button></div>
+  <div class="p-prog"><div id="pProg"></div></div>
+  <div class="p-mid" id="pMid">
+    <div class="p-phase" id="pPhase">Încălzire</div>
+    <div class="p-icon" id="pIcon">🚶</div>
+    <div class="p-name" id="pName"></div>
+    <div class="ring">
+      <svg width="200" height="200"><circle cx="100" cy="100" r="88" stroke="#3a2f29" stroke-width="12" fill="none"/><circle id="pArc" cx="100" cy="100" r="88" stroke="#d64532" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0"/></svg>
+      <div class="t" id="pTime">30</div>
+    </div>
+    <div class="p-desc" id="pDesc"></div>
+    <div class="p-cue" id="pCue"></div>
+    <div class="p-next" id="pNext"></div>
+  </div>
+  <div class="p-ctrl">
+    <button id="pPrev">⏮</button>
+    <button class="main" id="pPlay">⏸ Pauză</button>
+    <button id="pSkip">⏭</button>
+  </div>
+</div>
+
+<div id="done">
+  <div class="card">
+    <div style="font-size:3rem">🏆</div>
+    <h2 style="margin:6px 0">Antrenament terminat!</h2>
+    <p id="doneTxt"></p>
+    <p style="margin-top:14px;color:var(--tx)"><b>Cum a fost?</b></p>
+    <div class="rate" id="rate">
+      <button data-r="1"><div>😌</div>Ușor</button>
+      <button data-r="2"><div>💪</div>Potrivit</button>
+      <button data-r="3"><div>🥵</div>Greu</button>
+    </div>
+    <p class="muted" id="rateHint" style="min-height:1.2em"></p>
+    <button class="btn" id="doneOk" style="margin-top:10px">Noapte bună 🌙</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================== EXERCIȚII ================== */
+// lv: variante pe nivel [1,2,3]; side: se face pe ambele părți
+const EX = {
+  // încălzire
+  mars:{n:"Marș pe loc",i:"🚶",d:"Ridică genunchii la nivelul șoldului, balansează brațele. Fără sărituri.",c:"Respiră pe nas, relaxează umerii."},
+  bratee:{n:"Rotiri de brațe",i:"🔄",d:"Cercuri mari cu brațele întinse: 15 s înainte, 15 s înapoi.",c:"Mișcare amplă, controlată."},
+  solduri:{n:"Rotiri de șold",i:"⭕",d:"Mâinile pe șolduri, cercuri mari cu bazinul, în ambele sensuri.",c:"Genunchii ușor flexați."},
+  pisica:{n:"Pisica–cămila",i:"🐈",d:"În patru labe: arcuiește spatele în sus, apoi coboară pieptul și privește înainte.",c:"Sincronizează cu respirația."},
+  genusoare:{n:"Genuflexiuni ușoare",i:"⬇️",d:"Genuflexiuni pe jumătate, ritm lent, ca să încălzești genunchii.",c:"Călcâiele rămân pe sol."},
+  balans:{n:"Balans picioare",i:"🦵",d:"Ține-te de perete, balansează piciorul înainte–înapoi, relaxat.",c:"Crește amplitudinea treptat.",side:1},
+  // kung-fu
+  mabu:{n:"Ma Bu — poziția călărețului",i:"🐴",d:"Picioare de 2 ori lățimea umerilor, vârfurile înainte. Coboară ca și cum ai călări un cal. Pumnii la șold.",c:"Spatele drept, genunchii împinși în afară.",lv:["Ma Bu înalt (șold peste genunchi)","Ma Bu mediu","Ma Bu jos (coapse aproape paralele)"]},
+  mabupumni:{n:"Pumni drepți din Ma Bu",i:"👊",d:"Din poziția călărețului, lovește alternativ drept înainte, rotind pumnul la final. Celălalt pumn se trage la șold.",c:"Expiră la fiecare lovitură. Forța vine din trunchi."},
+  gongbu:{n:"Gong Bu — poziția arcului",i:"🏹",d:"Pas lung înainte, genunchiul din față peste gleznă, piciorul din spate întins, călcâiul pe sol. Ține poziția.",c:"Șoldurile spre înainte, trunchiul vertical.",side:1},
+  gongbupumni:{n:"Arc + pumn invers",i:"🥊",d:"Din Gong Bu, lovește cu pumnul opus piciorului din față, rotind șoldul. Revino, repetă.",c:"Rotește din talie, nu doar din braț.",side:1},
+  tranzitii:{n:"Ma Bu ↔ Gong Bu",i:"🔀",d:"Din călăreț, pivotează pe tălpi în arc spre stânga, înapoi în călăreț, apoi spre dreapta. Lent și controlat.",c:"Rămâi jos pe tot parcursul."},
+  xubu:{n:"Xu Bu — poziția pisicii",i:"🐾",d:"Greutatea 90% pe piciorul din spate (flexat), piciorul din față atinge solul doar cu vârful.",c:"Echilibru, umeri relaxați.",side:1},
+  lovfata:{n:"Lovitură frontală lentă",i:"🦶",d:"Ridică genunchiul, întinde piciorul înainte împingând cu călcâiul, revino controlat. Fără zgomot la aterizare.",c:"Abdomenul strâns, poți să te ții de un scaun.",side:1,lv:["La nivelul genunchiului, cu sprijin","La nivelul șoldului","La șold, ține 2 s sus"]},
+  genunchi:{n:"Lovituri cu genunchiul",i:"🦵",d:"Mâinile înainte ca și cum ai prinde ceva, trage-le în jos și ridică genunchiul exploziv spre piept. Alternează.",c:"Expiră scurt la fiecare lovitură."},
+  umbra:{n:"Box cu umbra (kung-fu)",i:"🥷",d:"În gardă: directă – croșeu – uppercut – palmă. Mișcă-te ușor pe tălpi, fără sărituri.",c:"Ritm constant, pumni relaxați, nu bloca coatele."},
+  palme:{n:"Lovituri cu palma",i:"✋",d:"Din Ma Bu, împinge palma deschisă înainte (degetele în sus), alternativ, cu respirație.",c:"Încet = forță, repede = viteză. Alternează."},
+  // forță
+  genu:{n:"Genuflexiuni",i:"🏋️",d:"Picioare la lățimea umerilor, coboară cu șoldurile în spate ca pe un scaun, urcă împingând în călcâie.",c:"Pieptul sus, genunchii în direcția vârfurilor.",lv:["Genuflexiuni pe scaun (atingi și urci)","Genuflexiuni complete","Genuflexiuni cu 3 s la coborâre"]},
+  flotari:{n:"Flotări",i:"🤸",d:"Corpul o linie dreaptă de la cap la călcâie, coboară pieptul controlat, împinge.",c:"Coatele la ~45°, abdomenul strâns.",lv:["Flotări la masă/blat","Flotări pe genunchi sau la canapea","Flotări complete"]},
+  fandari:{n:"Fandări înapoi",i:"🚶‍♂️",d:"Pas mare înapoi, coboară până ce genunchiul din spate e aproape de sol, revino.",c:"Genunchiul din față stă deasupra gleznei.",side:1},
+  pod:{n:"Pod pentru fesieri",i:"🌉",d:"Pe spate, genunchii îndoiți. Ridică bazinul strângând fesierii, ține 1 s, coboară.",c:"Împinge prin călcâie, nu arcui lombarul.",lv:["Pod pe ambele picioare","Pod cu 2 s sus","Pod pe un picior (alternează)"]},
+  perete:{n:"Scaunul la perete",i:"🧱",d:"Spatele lipit de perete, coboară până ce genunchii sunt la ~90°. Ține.",c:"Respiră calm, nu-ți ține aerul."},
+  dips:{n:"Împingeri la scaun",i:"🪑",d:"Mâinile pe marginea unui scaun stabil, coboară bazinul îndoind coatele, împinge înapoi.",c:"Umerii jos, departe de urechi. Genunchii îndoiți = mai ușor."},
+  superman:{n:"Superman",i:"🦸",d:"Pe burtă, ridică brațele și picioarele câțiva cm, ține 2 s, coboară.",c:"Privirea în jos, gâtul relaxat."},
+  // core
+  plank:{n:"Planșă",i:"📏",d:"Pe antebrațe și vârfuri, corpul drept. Strânge abdomenul și fesierii.",c:"Nu lăsa bazinul să cadă.",lv:["Planșă pe genunchi","Planșă clasică","Planșă + atingeri de umăr"]},
+  lateral:{n:"Planșă laterală",i:"📐",d:"Pe un antebraț, corpul în linie dreaptă, bazinul sus.",c:"Umărul deasupra cotului.",side:1,lv:["Pe genunchi","Pe tălpi","Pe tălpi + ridici bazinul"]},
+  deadbug:{n:"Gândacul mort",i:"🪲",d:"Pe spate, brațele spre tavan, genunchii la 90°. Întinde lent brațul și piciorul opus, revino, alternează.",c:"Lombarul lipit de podea tot timpul."},
+  birddog:{n:"Câine–pasăre",i:"🐕",d:"În patru labe, întinde brațul și piciorul opus, ține 2 s, schimbă.",c:"Bazinul nu se rotește. Lent."},
+  catarator:{n:"Cățărător lent",i:"⛰️",d:"Din poziția de flotare, adu pe rând genunchiul spre piept, lent și silențios.",c:"Umerii peste palme, bazinul jos."},
+  genucot:{n:"Genunchi la cot (în picioare)",i:"🔁",d:"Mâinile la ceafă, adu genunchiul spre cotul opus, rotind trunchiul. Alternează.",c:"Strânge abdomenul la fiecare atingere."},
+  // revenire
+  aplecare:{n:"Aplecare înainte",i:"🙇",d:"Din picioare, lasă trunchiul să atârne spre podea, genunchii ușor îndoiți.",c:"Lasă gravitația să lucreze. Respiră lung."},
+  flexor:{n:"Întinderea flexorilor de șold",i:"🧎",d:"Un genunchi pe sol, celălalt picior în față. Împinge ușor bazinul înainte.",c:"Strânge fesierul piciorului din spate.",side:1},
+  copil:{n:"Poziția copilului",i:"🧘",d:"Pe genunchi, șezi pe călcâie, întinde brațele înainte cu fruntea pe podea.",c:"Respiră în spate, spre coaste."},
+  figura4:{n:"Întindere fesier (cifra 4)",i:"4️⃣",d:"Pe spate, pune glezna pe genunchiul opus și trage ușor piciorul spre piept.",c:"Umerii relaxați pe podea.",side:1},
+  zhan:{n:"Zhan Zhuang — stâlpul",i:"🌳",d:"În picioare, genunchii ușor îndoiți, brațele rotunjite în fața pieptului ca și cum ai îmbrățișa un copac. Stai nemișcat.",c:"Relaxează tot ce nu te ține în picioare."},
+  respiratie:{n:"Respirație abdominală",i:"🌬️",d:"Inspiră pe nas 4 s umflând burta, expiră pe gură 6 s. Ochii închiși.",c:"Expirația mai lungă calmează corpul pentru somn."},
+  torsiune:{n:"Torsiune pe spate",i:"🌀",d:"Pe spate, lasă genunchii îndoiți într-o parte, privirea în partea opusă.",c:"Umerii rămân pe podea.",side:1}
+};
+
+const WARM = ["mars","bratee","solduri","pisica","genusoare","balans"];
+const COOL = ["aplecare","flexor","copil","respiratie"];
+
+/* ================== ANTRENAMENTE ================== */
+// zi: 1=luni ... 0=duminică
+const WK = {
+  1:{n:"Forța Tigrului",i:"🐯",d:"Picioare, piept, fesieri + Ma Bu",main:["genu","flotari","mabu","pod","fandari","plank"]},
+  2:{n:"Pumnii Dragonului",i:"🐉",d:"Kung-fu cardio, fără impact",main:["mabupumni","gongbupumni","lovfata","genunchi","umbra","tranzitii"]},
+  3:{n:"Trunchiul de Bambus",i:"🎋",d:"Abdomen, spate, stabilitate",main:["deadbug","birddog","lateral","catarator","superman","genucot"]},
+  4:{n:"Rădăcinile Stejarului",i:"🌳",d:"Izometrie: poziții și forță",main:["perete","flotari","gongbu","dips","xubu","plank"]},
+  5:{n:"Furtuna Macaralei",i:"🕊️",d:"Kung-fu cardio + echilibru",main:["umbra","lovfata","palme","genunchi","mabupumni","catarator"]},
+  6:{n:"Ziua Războinicului",i:"⚔️",d:"Tot corpul — cel mai bun din săptămână",main:["genu","mabupumni","flotari","lovfata","pod","umbra","plank"]},
+  0:{n:"Ceaiul de Duminică",i:"🍵",d:"Recuperare: mobilitate + qigong",recovery:true,main:["pisica","flexor","figura4","torsiune","aplecare","zhan","respiratie"]}
+};
+const DAYN = ["Duminică","Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă"];
+const DAYS = ["D","L","Ma","Mi","J","V","S"];
+
+const LEVELS = [
+  {n:"Ucenic",w:30,r:30,rounds:2,info:"30 s lucru / 30 s pauză, 2 runde. Primele 2–3 săptămâni."},
+  {n:"Discipol",w:40,r:20,rounds:3,info:"40 s lucru / 20 s pauză, 3 runde. Când nivelul 1 pare ușor."},
+  {n:"Maestru",w:45,r:15,rounds:3,info:"45 s lucru / 15 s pauză, 3 runde + variante grele."}
+];
+
+const BELTS = [
+  {n:"Centura albă",xp:0,c:"#f2f2f2"},
+  {n:"Centura galbenă",xp:150,c:"#f1d23a"},
+  {n:"Centura portocalie",xp:400,c:"#ef8a2b"},
+  {n:"Centura verde",xp:800,c:"#3fa35b"},
+  {n:"Centura albastră",xp:1400,c:"#3b7dd8"},
+  {n:"Centura maro",xp:2200,c:"#7a4a2a"},
+  {n:"Centura neagră",xp:3200,c:"#111"}
+];
+
+const QUOTES = [
+  "O călătorie de o mie de li începe cu un singur pas. — Lao Zi",
+  "Nu te teme că mergi încet; teme-te doar că stai pe loc. — proverb chinezesc",
+  "Picătura care cade mereu sapă piatra. — proverb",
+  "Cel mai bun moment să plantezi un copac a fost acum 20 de ani. Al doilea cel mai bun e acum.",
+  "Disciplina e să faci ce trebuie chiar și când nu ai chef.",
+  "10 minute azi bat 60 de minute „de luni”.",
+  "Copiii dorm. Războinicul se antrenează.",
+  "Poziția călărețului: dacă tremură picioarele, înseamnă că lucrează.",
+  "Nu căuta motivația. Construiește obiceiul și motivația vine după.",
+  "Cine se învinge pe sine e cu adevărat puternic. — Lao Zi",
+  "Forța nu vine din ce poți face. Vine din a depăși ce credeai că nu poți.",
+  "O seară ratată e o întâmplare. Două seri ratate sunt începutul unui obicei nou. Revino mâine.",
+  "Burta n-a apărut într-o săptămână. Nici nu va pleca într-una. Dar va pleca.",
+  "Respiră adânc. Mâine corpul tău îți va mulțumi."
+];
+
+const BADGES = [
+  {id:"first",i:"🎌",n:"Primul pas",t:s=>s.sessions.length>=1},
+  {id:"s3",i:"🔥",n:"3 zile la rând",t:s=>bestStreak(s)>=3},
+  {id:"s7",i:"🌋",n:"7 zile la rând",t:s=>bestStreak(s)>=7},
+  {id:"s21",i:"🐲",n:"21 zile — obicei",t:s=>bestStreak(s)>=21},
+  {id:"w5",i:"📅",n:"Săptămână 5/7",t:s=>bestWeek(s)>=5},
+  {id:"n10",i:"💪",n:"10 antrenamente",t:s=>s.sessions.length>=10},
+  {id:"n30",i:"🏯",n:"30 antrenamente",t:s=>s.sessions.length>=30},
+  {id:"n100",i:"⛩️",n:"100 antrenamente",t:s=>s.sessions.length>=100},
+  {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>Object.keys(s.beer).length>=7},
+  {id:"waist1",i:"📏",n:"Prima măsurătoare",t:s=>s.waist.length>=1},
+  {id:"waist3",i:"📉",n:"-3 cm talie",t:s=>s.waist.length>=2&&(s.waist[0].cm-Math.min(...s.waist.map(w=>w.cm)))>=3},
+  {id:"lvl3",i:"🥷",n:"Nivel Maestru",t:s=>s.level>=2}
+];
+
+/* ================== STARE ================== */
+const KEY = "kungfu_acasa_v1";
+const DEF = {level:0,sessions:[],beer:{},waist:[],sound:true,voice:true,badges:[]};
+let S = load();
+function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return {...DEF}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $ = id=>document.getElementById(id);
+const dkey = d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const today = ()=>dkey(new Date());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const sessDays = s=>new Set(s.sessions.map(x=>x.date));
+
+function xpTotal(){
+  return S.sessions.reduce((a,x)=>a+x.xp,0)+Object.keys(S.beer).length*10+S.waist.length*5;
+}
+function beltOf(xp){let b=0;BELTS.forEach((x,i)=>{if(xp>=x.xp)b=i});return b}
+function streak(){
+  const set=sessDays(S);let d=new Date();let n=0;
+  if(!set.has(dkey(d))) d=addDays(d,-1); // azi încă nu contează ca ratat
+  while(set.has(dkey(d))){n++;d=addDays(d,-1)}
+  return n;
+}
+function bestStreak(s){
+  const days=[...sessDays(s)].sort();let best=0,cur=0,prev=null;
+  days.forEach(k=>{const d=new Date(k+"T12:00");if(prev&&Math.round((d-prev)/864e5)===1)cur++;else cur=1;best=Math.max(best,cur);prev=d});
+  return best;
+}
+function weekStart(d){const x=new Date(d);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);x.setHours(12,0,0,0);return x}
+function weekCount(d){const ws=weekStart(d);const set=sessDays(S);let n=0;for(let i=0;i<7;i++)if(set.has(dkey(addDays(ws,i))))n++;return n}
+function bestWeek(s){
+  const m={};[...sessDays(s)].forEach(k=>{const w=dkey(weekStart(new Date(k+"T12:00")));m[w]=(m[w]||0)+1});
+  return Math.max(0,...Object.values(m));
+}
+
+/* ================== UI AZI ================== */
+function renderAzi(){
+  const now=new Date(),h=now.getHours();
+  $("greet").textContent = h<12?"Bună dimineața, războinicule":h<18?"Bună ziua, războinicule":"Bună seara, războinicule";
+  $("dateTxt").textContent = now.toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"});
+  const xp=xpTotal(),b=beltOf(xp),nb=BELTS[b+1];
+  $("beltBar").style.background=BELTS[b].c;
+  $("beltName").textContent=BELTS[b].n;
+  $("beltNext").textContent= nb?`încă ${nb.xp-xp} XP până la ${nb.n.toLowerCase()}`:"Ai atins vârful. Respect, maestre.";
+  $("xpChip").textContent=xp+" XP";
+  $("xpFill").style.width= nb?((xp-BELTS[b].xp)/(nb.xp-BELTS[b].xp)*100)+"%":"100%";
+  $("stStreak").textContent=streak();
+  $("stWeek").textContent=weekCount(now)+"/5";
+  $("stTotal").textContent=S.sessions.length;
+  // puncte săptămână
+  const ws=weekStart(now),set=sessDays(S);let html="";
+  for(let i=0;i<7;i++){const d=addDays(ws,i),k=dkey(d);const lab=DAYS[d.getDay()];
+    html+=`<div class="wd ${set.has(k)?"done":""} ${k===today()?"today":""}">${lab}<i>${set.has(k)?"✓":WK[d.getDay()].i}</i></div>`}
+  $("weekDots").innerHTML=html;
+  // antrenamentul zilei
+  const w=WK[now.getDay()],L=LEVELS[S.level];
+  $("todayChip").textContent="Azi · "+DAYN[now.getDay()];
+  $("lvlChip").textContent="Nivel "+(S.level+1)+" · "+L.n;
+  $("todayIcon").textContent=w.i;$("todayName").textContent=w.n;$("todayDesc").textContent=w.d;
+  const steps=buildSteps(now.getDay(),false);
+  $("todayMeta").textContent=`⏱ ~${Math.round(dur(steps)/60)} min · ${w.main.length} exerciții${w.recovery?"":" · "+L.rounds+" runde"}`;
+  const did=set.has(today());
+  $("doneToday").style.display=did?"block":"none";
+  $("startBtn").textContent=did?"▶ Încă unul (bonus)":"▶ Începe antrenamentul";
+  $("beerSw").classList.toggle("on",!!S.beer[today()]);
+  const dayN=Math.floor(now/864e5);
+  $("quote").textContent=QUOTES[dayN%QUOTES.length];
+}
+
+/* ================== PROGRAM ================== */
+function renderProgram(){
+  $("lvlPick").innerHTML=LEVELS.map((l,i)=>`<button class="${i===S.level?"on":""}" data-l="${i}"><b>${i+1}</b>${l.n}</button>`).join("");
+  $("lvlInfo").textContent=LEVELS[S.level].info;
+  const order=[1,2,3,4,5,6,0],td=new Date().getDay();
+  $("dayList").innerHTML=order.map(d=>{const w=WK[d];const m=Math.round(dur(buildSteps(d,false))/60);
+    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
+  const used=[...new Set(Object.values(WK).flatMap(w=>w.main))];
+  $("exList").innerHTML=used.map(k=>{const e=EX[k];
+    const lv=e.lv?`<div class="muted" style="margin-top:4px">📶 ${e.lv.map((v,i)=>`<b>N${i+1}:</b> ${v}`).join(" · ")}</div>`:"";
+    return `<div class="item"><div class="ico">${e.i}</div><div><h3>${e.n}${e.side?' <span class="chip">ambele părți</span>':""}</h3><p style="font-size:.9rem">${e.d}</p><div class="p-cue" style="font-size:.85rem;margin-top:3px">💡 ${e.c}</div>${lv}</div></div>`}).join("");
+}
+$("lvlPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;save();renderProgram();renderAzi()});
+$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;startWorkout(+b.dataset.d,false)});
+
+/* ================== PROGRES ================== */
+function renderProgres(){
+  // calendar 35 zile, aliniat pe săptămâni
+  const ws=addDays(weekStart(new Date()),-28);let html=DAYS.slice(1).concat("D").map(x=>`<div style="background:none">${x}</div>`).join("");
+  const m={};S.sessions.forEach(s=>{m[s.date]=Math.max(m[s.date]||0,s.short?1:2)});
+  for(let i=0;i<35;i++){const d=addDays(ws,i),k=dkey(d);const fut=d>new Date();
+    html+=`<div class="${m[k]?"s"+m[k]:""} ${S.beer[k]?"beer":""}" style="${fut?"opacity:.3":""}${k===today()?";outline:2px solid var(--gold)":""}">${d.getDate()}</div>`}
+  $("cal").innerHTML=html;
+  // talie
+  const W=S.waist;
+  if(W.length){
+    const first=W[0].cm,last=W[W.length-1].cm,diff=+(last-first).toFixed(1);
+    $("waistTxt").innerHTML=`Start: <b>${first} cm</b> · Acum: <b>${last} cm</b> · ${diff<=0?`<span style="color:var(--green)">${diff} cm</span>`:`+${diff} cm`}`;
+  } else $("waistTxt").textContent="Încă nicio măsurătoare. Fă una în seara asta ca punct de plecare.";
+  $("waistChart").innerHTML=W.length>1?lineChart(W.slice(-20)):"";
+  // centuri
+  const xp=xpTotal(),b=beltOf(xp);
+  $("beltList").innerHTML=BELTS.map((x,i)=>`<div class="item" style="opacity:${i<=b?1:.45}"><div class="beltbar" style="background:${x.c};margin-top:4px"></div><div style="flex:1"><b>${x.n}</b> <span class="muted">${x.xp} XP</span></div><div>${i<b?"✅":i===b?"👈":"🔒"}</div></div>`).join("");
+  $("badges").innerHTML=BADGES.map(x=>`<div class="badge ${x.t(S)?"got":""}"><div>${x.i}</div>${x.n}</div>`).join("");
+}
+function lineChart(W){
+  const vals=W.map(w=>w.cm),mn=Math.min(...vals)-1,mx=Math.max(...vals)+1,w=600,h=150,p=28;
+  const X=i=>p+i*(w-2*p)/(W.length-1),Y=v=>h-p+6-(v-mn)/(mx-mn)*(h-2*p);
+  const pts=W.map((x,i)=>`${X(i)},${Y(x.cm)}`).join(" ");
+  const dots=W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.cm)}" r="5" fill="#e6b450"/>`).join("");
+  const lab=`<text x="${X(0)}" y="${Y(vals[0])-12}" fill="#b3a598" font-size="20" text-anchor="start">${vals[0]}</text><text x="${X(W.length-1)}" y="${Y(vals[vals.length-1])-12}" fill="#f3ebe3" font-size="20" text-anchor="end">${vals[vals.length-1]}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="#e6b450" stroke-width="3" vector-effect="non-scaling-stroke"/>${dots}${lab}</svg>`;
+}
+$("waistBtn").addEventListener("click",()=>{
+  const v=parseFloat(String($("waistIn").value).replace(",","."));
+  if(!(v>40&&v<220)){toast("Introdu talia în cm (ex. 102)");return}
+  const k=today();S.waist=S.waist.filter(w=>w.date!==k);S.waist.push({date:k,cm:v});S.waist.sort((a,b)=>a.date<b.date?-1:1);
+  save();$("waistIn").value="";toast("📏 Salvat! +5 XP");checkBadges();renderProgres();renderAzi();
+});
+
+/* ================== SETĂRI ================== */
+function renderInfo(){$("swSound").classList.toggle("on",S.sound);$("swVoice").classList.toggle("on",S.voice)}
+$("swSound").addEventListener("click",()=>{S.sound=!S.sound;save();renderInfo();if(S.sound)beep(880,.12)});
+$("swVoice").addEventListener("click",()=>{S.voice=!S.voice;save();renderInfo();if(S.voice)say("Vocea e pornită")});
+$("beerSw").addEventListener("click",()=>{const k=today();if(S.beer[k])delete S.beer[k];else{S.beer[k]=1;toast("🍵 Bravo! +10 XP")}save();checkBadges();renderAzi()});
+$("expBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kungfu-acasa-backup-"+today()+".json";a.click();
+});
+$("impIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S=Object.assign({},DEF,d);save();renderAll();toast("Backup importat ✅")}catch(x){toast("Fișier invalid")}};r.readAsText(f)});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Sigur ștergi tot istoricul?")){S={...DEF,sessions:[],beer:{},waist:[],badges:[]};save();renderAll()}});
+
+/* ================== NAVIGARE ================== */
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  renderAll();window.scrollTo(0,0)});
+function renderAll(){renderAzi();renderProgram();renderProgres();renderInfo()}
+
+/* ================== CONSTRUIRE PAȘI ================== */
+function exName(k,lvl){const e=EX[k];return e.lv?e.lv[lvl]:e.n}
+function pushEx(arr,k,secs,kind,lvl,round){
+  const e=EX[k];const base={k,i:e.i,d:e.d,c:e.c,kind,round};
+  if(e.side){
+    arr.push({...base,n:exName(k,lvl)+" — stânga",secs});
+    arr.push({...base,n:exName(k,lvl)+" — dreapta",secs});
+  } else arr.push({...base,n:exName(k,lvl),secs});
+}
+function buildSteps(day,short){
+  const w=WK[day],L=LEVELS[S.level],lvl=S.level,st=[];
+  if(w.recovery){
+    const s=short?35:50;
+    w.main.forEach(k=>pushEx(st,k,k==="zhan"||k==="respiratie"?(short?60:120):s,"cool",lvl));
+    return st;
+  }
+  const warm=short?["mars","bratee","solduri"]:WARM;
+  warm.forEach(k=>pushEx(st,k,EX[k].side?15:30,"warm",lvl));
+  const rounds=short?1:L.rounds;
+  const main=short?w.main.slice(0,5):w.main;
+  for(let r=1;r<=rounds;r++){
+    main.forEach((k,idx)=>{
+      const e=EX[k];const ws=e.side?Math.round(L.w*0.75):L.w;
+      pushEx(st,k,ws,"work",lvl,r);
+      const last=idx===main.length-1&&r===rounds;
+      if(!last) st.push({kind:"rest",n:"Pauză",i:"💧",secs:idx===main.length-1?Math.max(L.r,45):(short?20:L.r),d:"Respiră. Bea o gură de apă.",c:"",round:r});
+    });
+  }
+  (short?["respiratie"]:COOL).forEach(k=>pushEx(st,k,k==="respiratie"?60:(EX[k].side?30:40),"cool",lvl));
+  return st;
+}
+const dur=st=>st.reduce((a,s)=>a+s.secs,0);
+
+/* ================== PLAYER ================== */
+let P=null,tick=null,wakeLock=null;
+const PH={warm:"Încălzire",work:"Lucru",rest:"Pauză",cool:"Revenire"};
+function startWorkout(day,short){
+  const steps=buildSteps(day,short);
+  P={day,short,steps,i:0,left:steps[0].secs,paused:false,startedAt:Date.now()};
+  $("pTitle").textContent=WK[day].n+(short?" · 10 min":"");
+  $("player").classList.add("on");
+  requestWake();unlockAudio();
+  showStep(true);
+  clearInterval(tick);tick=setInterval(onTick,1000);
+}
+function showStep(announce){
+  const s=P.steps[P.i];
+  $("player").className="on "+s.kind;
+  $("pPhase").textContent=PH[s.kind]+(s.round&&s.kind!=="cool"&&s.kind!=="warm"&&!P.short&&LEVELS[S.level].rounds>1?" · runda "+s.round:"");
+  $("pIcon").textContent=s.i;$("pName").textContent=s.n;$("pDesc").textContent=s.d;
+  $("pCue").textContent=s.c?"💡 "+s.c:"";
+  const nx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
+  $("pNext").textContent=nx?"Urmează: "+nx.n:"Ultimul! Hai că poți.";
+  $("pCount").textContent=(P.i+1)+"/"+P.steps.length;
+  $("pProg").style.width=(P.i/P.steps.length*100)+"%";
+  $("pArc").style.stroke=s.kind==="work"?"#d64532":s.kind==="rest"?"#5a9bd6":s.kind==="warm"?"#e6b450":"#5fb37a";
+  updTime();
+  if(announce){
+    if(s.kind==="rest"&&nx) say("Pauză. Urmează "+nx.n);
+    else say(s.n);
+  }
+}
+function updTime(){
+  const s=P.steps[P.i];$("pTime").textContent=P.left;
+  $("pArc").style.strokeDashoffset=553*(1-P.left/s.secs);
+}
+function onTick(){
+  if(!P||P.paused)return;
+  P.left--;
+  if(P.left<=3&&P.left>0)beep(660,.08);
+  if(P.left<=0){
+    beep(990,.18);
+    if(P.i>=P.steps.length-1){finish();return}
+    P.i++;P.left=P.steps[P.i].secs;showStep(true);return;
+  }
+  updTime();
+}
+$("pPlay").addEventListener("click",()=>{if(!P)return;P.paused=!P.paused;$("pPlay").textContent=P.paused?"▶ Continuă":"⏸ Pauză"});
+$("pSkip").addEventListener("click",()=>{if(!P)return;if(P.i>=P.steps.length-1){finish();return}P.i++;P.left=P.steps[P.i].secs;showStep(true)});
+$("pPrev").addEventListener("click",()=>{if(!P)return;if(P.i>0)P.i--;P.left=P.steps[P.i].secs;showStep(true)});
+$("pClose").addEventListener("click",()=>{
+  if(!P)return;
+  const pct=P.i/P.steps.length;
+  if(pct>=0.6){if(confirm("Ai făcut peste 60%. Salvez antrenamentul ca efectuat?")){finish();return}}
+  else if(!confirm("Oprești antrenamentul?"))return;
+  stopPlayer();
+});
+function stopPlayer(){clearInterval(tick);tick=null;P=null;$("player").classList.remove("on");releaseWake();try{speechSynthesis.cancel()}catch(e){}}
+
+let lastRating=null,lastSession=null;
+function finish(){
+  const mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
+  const k=today();const first=!sessDays(S).has(k);
+  const xp=P.short?20:(WK[P.day].recovery?25:50);
+  const bonus=first?0:-Math.round(xp/2); // al doilea în aceeași zi = jumătate
+  const sess={date:k,day:P.day,short:P.short,level:S.level,mins,xp:xp+bonus,t:Date.now()};
+  S.sessions.push(sess);save();lastSession=sess;
+  const before=S.badges.length;checkBadges();
+  stopPlayer();
+  say("Bravo! Antrenament terminat.");
+  const st=streak();
+  $("doneTxt").innerHTML=`+${sess.xp} XP · ${mins} min · 🔥 ${st} ${st===1?"zi":"zile"} la rând`+(S.badges.length>before?`<br>🏅 Insignă nouă: <b>${BADGES.find(b=>b.id===S.badges[S.badges.length-1]).n}</b>`:"")+
+    `<br><span style="font-size:.9rem">Acum: un pahar de apă, duș cald, și la somn. 🌙</span>`;
+  document.querySelectorAll("#rate button").forEach(b=>b.classList.remove("on"));$("rateHint").textContent="";
+  $("done").classList.add("on");
+}
+$("rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#rate button").forEach(x=>x.classList.toggle("on",x===b));
+  const r=+b.dataset.r;if(lastSession){lastSession.rating=r;save()}
+  const recent=S.sessions.filter(s=>!s.short&&s.level===S.level&&s.rating).slice(-3);
+  if(r===1&&recent.length>=3&&recent.every(s=>s.rating===1)&&S.level<2) $("rateHint").textContent="Ultimele 3 au fost ușoare — încearcă nivelul "+(S.level+2)+" din Program. 💪";
+  else if(r===3&&S.level>0&&recent.length>=3&&recent.every(s=>s.rating===3)) $("rateHint").textContent="E OK să cobori un nivel câteva zile. Consecvența bate intensitatea.";
+  else $("rateHint").textContent=r===1?"Notat. Dacă se repetă, crește nivelul.":r===2?"Perfect — exact zona bună.":"Greu e bine. Mâine e mai ușor.";
+});
+$("doneOk").addEventListener("click",()=>{$("done").classList.remove("on");renderAll()});
+$("startBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),false));
+$("shortBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),true));
+
+function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.t(S)){S.badges.push(b.id);toast("🏅 Insignă nouă: "+b.n)}});save()}
+
+/* ================== SUNET / VOCE / ECRAN ================== */
+let AC=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function beep(f,d){if(!S.sound)return;try{unlockAudio();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.12,AC.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);
+  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+0.02)}catch(e){}}
+let roVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();roVoice=v.find(x=>/^ro/i.test(x.lang))||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){if(!S.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";if(roVoice)u.voice=roVoice;u.rate=1;u.volume=.8;speechSynthesis.speak(u)}catch(e){}}
+async function requestWake(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
+function releaseWake(){try{wakeLock&&wakeLock.release();wakeLock=null}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&P)requestWake()});
+
+let tT=null;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>el.classList.remove("on"),2400)}
+
+/* ================== START ================== */
+renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
