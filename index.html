@@ -98,15 +98,26 @@ details ul{padding-left:18px}
 .p-top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.9rem}
 .p-prog{height:5px;background:var(--bg2);border-radius:5px;margin:10px 0 0;overflow:hidden}
 .p-prog div{height:100%;background:var(--gold);transition:width .3s}
-.p-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;max-width:520px;margin:0 auto;width:100%}
+.p-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;max-width:520px;margin:0 auto;width:100%}
 .p-phase{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700}
-.p-icon{font-size:3.4rem;line-height:1}
-.p-name{font-size:1.6rem;font-weight:800}
-.p-desc{color:var(--mut);font-size:.98rem}
+.p-anim{width:min(58vw,250px);height:min(58vw,250px);background:var(--bg2);border:1px solid var(--line);border-radius:22px;position:relative}
+.p-anim-wrap{position:relative}
+.p-tag{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--blue);background:#14100ecc;padding:2px 8px;border-radius:8px;display:none}
+.rest .p-tag{display:block}
+.p-side{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:.75rem;color:var(--gold);background:#14100ecc;padding:2px 8px;border-radius:8px}
+.ex-anim{width:72px;height:72px;flex-shrink:0;background:var(--bg2);border-radius:12px;border:1px solid var(--line)}
+.list .item.tap{cursor:pointer}
+#exModal{position:fixed;inset:0;background:#000d;z-index:35;display:none;align-items:center;justify-content:center;padding:18px}
+#exModal.on{display:flex}
+#exModal .card{max-width:460px;width:100%;max-height:92vh;overflow:auto}
+#exModal svg{width:100%;height:auto;aspect-ratio:1;background:var(--bg2);border-radius:16px;border:1px solid var(--line)}
+.flex-card{background:linear-gradient(160deg,#1b2a22,#261f1b 60%);border-color:#2f4a3a}
+.p-name{font-size:1.35rem;font-weight:800;line-height:1.2}
+.p-desc{color:var(--mut);font-size:.92rem}
 .p-cue{color:var(--gold);font-size:.95rem}
-.ring{position:relative;width:200px;height:200px}
+.ring{position:relative;width:132px;height:132px}
 .ring svg{transform:rotate(-90deg)}
-.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums}
 .p-next{font-size:.88rem;color:var(--mut)}
 .p-ctrl{display:flex;gap:10px;max-width:520px;margin:0 auto;width:100%}
 .p-ctrl button{flex:1;padding:16px 0;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:1.3rem}
@@ -159,6 +170,11 @@ details ul{padding-left:18px}
       <button class="btn sec" id="shortBtn">⚡ Zi grea? Doar 10 min</button>
     </div>
     <div class="muted" id="doneToday" style="margin-top:10px;text-align:center;display:none">✅ Ai făcut deja antrenamentul azi. Respect!</div>
+  </div>
+
+  <div class="card flex-card">
+    <div class="row"><svg class="ex-anim" id="flexPrev"></svg><div><h3>🧘 Drumul spre sfoară</h3><div class="muted" id="flexMeta">Flexibilitate: sfoară + spagat</div></div></div>
+    <button class="btn sec" id="flexBtn" style="margin-top:12px">▶ Flexibilitate</button>
   </div>
 
   <div class="card">
@@ -215,7 +231,20 @@ details ul{padding-left:18px}
     <div class="muted" id="waistTxt"></div>
   </div>
 
+  <h2>Sfoara & spagatul</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px">O dată pe săptămână, după încălzire: coboară cât poți (cu mâinile pe scaune/blocuri) și măsoară distanța de la bazin la podea. 0 cm = ai reușit!</p>
+    <div class="row wrap" style="gap:14px">
+      <label class="muted">Sfoara (față)<br><input type="number" id="spF" inputmode="decimal" placeholder="cm" min="0" max="120"></label>
+      <label class="muted">Spagatul (lateral)<br><input type="number" id="spS" inputmode="decimal" placeholder="cm" min="0" max="120"></label>
+    </div>
+    <button class="btn small" id="spBtn" style="margin-top:10px">Salvează</button>
+    <div id="spChart" style="margin-top:12px"></div>
+    <div class="muted" id="spTxt"></div>
+  </div>
+
   <h2>Centuri și insigne</h2>
+  <p class="muted" style="margin:-4px 0 10px">Centurile din aplicație sunt pentru motivație, nu grade oficiale. Vezi „Centuri reale?” la Info.</p>
   <div class="card">
     <div class="list" id="beltList"></div>
   </div>
@@ -247,6 +276,27 @@ details ul{padding-left:18px}
     <p>Pozițiile de bază — Ma Bu (călăreț), Gong Bu (arc), Xu Bu (pisică) — sunt antrenament izometric excelent pentru picioare, fesieri și trunchi. Loviturile lente cu control lucrează echilibrul și abdomenul fără impact și fără zgomot.</p>
   </details>
   <details>
+    <summary>🤸 Sfoara la 44 de ani — se poate?</summary>
+    <p>Da, cu răbdare. Întinderile statice regulate cresc clar mobilitatea, iar ce contează cel mai mult e timpul total pe săptămână (cel puțin ~5 minute de întindere pentru fiecare grupă de mușchi), nu o sesiune lungă din când în când.</p>
+    <p>Realist: luni, nu săptămâni. Fă „Drumul spre sfoară” de 3–5 ori pe săptămână, după antrenament sau ca sesiune separată, când ești deja încălzit.</p>
+    <ul>
+      <li>Întinzi până la „tensiune puternică, dar suportabilă” — niciodată durere ascuțită.</li>
+      <li>Fără arcuiri/sărituri în poziție. Respiră lung și relaxează-te în ea.</li>
+      <li>Folosește scaune, perne sau cărți ca sprijin sub mâini și bazin.</li>
+      <li>Genunchiul și zona inghinală sunt sensibile: dacă apare durere în articulație, ieși încet din poziție.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>🥋 Centuri reale în wushu, singur acasă?</summary>
+    <p><b>Centurile din aplicație sunt doar pentru motivație.</b> Pentru un grad recunoscut ai trei variante:</p>
+    <ul>
+      <li><b>Școli online cu examen pe video</b> — înveți după lecțiile lor, filmezi programul cerut și primești certificat. Gradul e valabil doar în școala/organizația respectivă; verifică cine îl emite.</li>
+      <li><b>Sistemul oficial Duan Wei</b> al Asociației Chineze de Wushu (9 Duan + 3 trepte preliminare) — examenele se dau în persoană, la federații sau evenimente, nu doar acasă.</li>
+      <li><b>Un club local</b> de kung-fu/wushu/tai chi în Danemarca — 1–2 ore pe săptămână cu instructor + antrenamentul de acasă e cea mai rapidă cale. Multe cluburi au grupe pentru adulți începători.</li>
+    </ul>
+    <p>Sfat: acasă construiești forța, mobilitatea și pozițiile (exact ce face aplicația). Tehnica corectă se corectează cel mai bine cu un ochi din afară.</p>
+  </details>
+  <details>
     <summary>⚠️ Siguranță (44 de ani)</summary>
     <ul>
       <li>Dacă n-ai mai făcut sport de mult, ai tensiune mare, probleme cardiace sau articulare — vorbește întâi cu medicul de familie.</li>
@@ -271,7 +321,7 @@ details ul{padding-left:18px}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v1.0</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v1.1</p>
 </section>
 </main>
 
@@ -288,10 +338,10 @@ details ul{padding-left:18px}
   <div class="p-prog"><div id="pProg"></div></div>
   <div class="p-mid" id="pMid">
     <div class="p-phase" id="pPhase">Încălzire</div>
-    <div class="p-icon" id="pIcon">🚶</div>
+    <div class="p-anim-wrap"><svg class="p-anim" id="pAnim"></svg><div class="p-tag">Urmează</div><div class="p-side" id="pSideTag"></div></div>
     <div class="p-name" id="pName"></div>
     <div class="ring">
-      <svg width="200" height="200"><circle cx="100" cy="100" r="88" stroke="#3a2f29" stroke-width="12" fill="none"/><circle id="pArc" cx="100" cy="100" r="88" stroke="#d64532" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0"/></svg>
+      <svg width="132" height="132" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="#3a2f29" stroke-width="12" fill="none"/><circle id="pArc" cx="100" cy="100" r="88" stroke="#d64532" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0"/></svg>
       <div class="t" id="pTime">30</div>
     </div>
     <div class="p-desc" id="pDesc"></div>
@@ -321,7 +371,19 @@ details ul{padding-left:18px}
   </div>
 </div>
 
+<div id="exModal">
+  <div class="card">
+    <svg id="mAnim"></svg>
+    <h2 id="mName" style="margin:12px 0 6px"></h2>
+    <p id="mDesc"></p>
+    <p class="p-cue" id="mCue" style="margin-top:6px"></p>
+    <div class="muted" id="mLv" style="margin-top:8px"></div>
+    <button class="btn" id="mClose" style="margin-top:14px">Închide</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+<script src="anim.js"></script>
 
 <script>
 "use strict";
@@ -368,11 +430,20 @@ const EX = {
   figura4:{n:"Întindere fesier (cifra 4)",i:"4️⃣",d:"Pe spate, pune glezna pe genunchiul opus și trage ușor piciorul spre piept.",c:"Umerii relaxați pe podea.",side:1},
   zhan:{n:"Zhan Zhuang — stâlpul",i:"🌳",d:"În picioare, genunchii ușor îndoiți, brațele rotunjite în fața pieptului ca și cum ai îmbrățișa un copac. Stai nemișcat.",c:"Relaxează tot ce nu te ține în picioare."},
   respiratie:{n:"Respirație abdominală",i:"🌬️",d:"Inspiră pe nas 4 s umflând burta, expiră pe gură 6 s. Ochii închiși.",c:"Expirația mai lungă calmează corpul pentru somn."},
-  torsiune:{n:"Torsiune pe spate",i:"🌀",d:"Pe spate, lasă genunchii îndoiți într-o parte, privirea în partea opusă.",c:"Umerii rămân pe podea.",side:1}
+  torsiune:{n:"Torsiune pe spate",i:"🌀",d:"Pe spate, lasă genunchii îndoiți într-o parte, privirea în partea opusă.",c:"Umerii rămân pe podea.",side:1},
+  // flexibilitate — sfoară & spagat
+  balanslat:{n:"Balans lateral",i:"↔️",d:"Ține-te de perete, balansează piciorul în lateral și prin fața corpului, relaxat.",c:"Amplitudine crescătoare, fără smucituri.",side:1},
+  jumsfoara:{n:"Jumătate de sfoară",i:"🦵",d:"Un genunchi pe sol, piciorul din față întins cu călcâiul pe podea. Apleacă-te din șold peste piciorul întins.",c:"Spatele drept — vine din șold, nu din rotunjirea spatelui.",side:1},
+  porumbel:{n:"Porumbelul",i:"🕊️",d:"Piciorul din față îndoit sub tine, cel din spate întins pe podea. Coboară lent trunchiul înainte.",c:"Bazinul drept. Pune o pernă sub fesă dacă e nevoie.",side:1},
+  fluture:{n:"Fluturele",i:"🦋",d:"Așezat, tălpile lipite, genunchii în lateral. Ține de glezne și lasă genunchii să coboare.",c:"Mișcări mici de „aripi”, apoi stai liniștit."},
+  pubu:{n:"Pu Bu — poziția plată",i:"🐍",d:"Picioarele foarte depărtate: coboară pe un picior îndoit, celălalt rămâne întins cu talpa pe sol. Treci prin centru pe cealaltă parte.",c:"Călcâiul piciorului îndoit rămâne jos. Mergi doar cât de jos poți controla."},
+  straddle:{n:"Aplecări în straddle",i:"🙆",d:"Așezat cu picioarele depărtate larg. Întinde-te spre un picior, ridică brațele, apoi spre celălalt picior.",c:"Genunchii spre tavan, nu rotiți înăuntru."},
+  sfoara:{n:"Sfoara (față) cu sprijin",i:"🤸",d:"Un picior înainte, unul înapoi, coboară bazinul cât poți, cu mâinile pe două scaune sau blocuri.",c:"Șoldurile orientate înainte. Ține greutatea în mâini.",side:1},
+  spagat:{n:"Spagatul (lateral) cu sprijin",i:"🤸‍♂️",d:"Picioarele larg în lateral, vârfurile în sus sau înainte. Coboară lent bazinul, mâinile pe blocuri în față.",c:"Respiră lung. Coboară câte puțin la fiecare expirație."}
 };
 
 const WARM = ["mars","bratee","solduri","pisica","genusoare","balans"];
-const COOL = ["aplecare","flexor","copil","respiratie"];
+const COOL = ["aplecare","flexor","fluture","respiratie"];
 
 /* ================== ANTRENAMENTE ================== */
 // zi: 1=luni ... 0=duminică
@@ -383,8 +454,10 @@ const WK = {
   4:{n:"Rădăcinile Stejarului",i:"🌳",d:"Izometrie: poziții și forță",main:["perete","flotari","gongbu","dips","xubu","plank"]},
   5:{n:"Furtuna Macaralei",i:"🕊️",d:"Kung-fu cardio + echilibru",main:["umbra","lovfata","palme","genunchi","mabupumni","catarator"]},
   6:{n:"Ziua Războinicului",i:"⚔️",d:"Tot corpul — cel mai bun din săptămână",main:["genu","mabupumni","flotari","lovfata","pod","umbra","plank"]},
-  0:{n:"Ceaiul de Duminică",i:"🍵",d:"Recuperare: mobilitate + qigong",recovery:true,main:["pisica","flexor","figura4","torsiune","aplecare","zhan","respiratie"]}
+  0:{n:"Ceaiul de Duminică",i:"🍵",d:"Recuperare: mobilitate, sfoară + qigong",recovery:true,main:["pisica","flexor","jumsfoara","fluture","figura4","porumbel","zhan","respiratie"]},
+  flex:{n:"Drumul spre sfoară",i:"🧘",d:"Flexibilitate: sfoară + spagat",flex:true,main:["balans","balanslat","flexor","jumsfoara","porumbel","fluture","pubu","straddle","sfoara","spagat"]}
 };
+const DYN = ["balans","balanslat"];
 const DAYN = ["Duminică","Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă"];
 const DAYS = ["D","L","Ma","Mi","J","V","S"];
 
@@ -433,12 +506,15 @@ const BADGES = [
   {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>Object.keys(s.beer).length>=7},
   {id:"waist1",i:"📏",n:"Prima măsurătoare",t:s=>s.waist.length>=1},
   {id:"waist3",i:"📉",n:"-3 cm talie",t:s=>s.waist.length>=2&&(s.waist[0].cm-Math.min(...s.waist.map(w=>w.cm)))>=3},
-  {id:"lvl3",i:"🥷",n:"Nivel Maestru",t:s=>s.level>=2}
+  {id:"lvl3",i:"🥷",n:"Nivel Maestru",t:s=>s.level>=2},
+  {id:"flex10",i:"🧘",n:"10 sesiuni flexibilitate",t:s=>s.sessions.filter(x=>x.day==="flex").length>=10},
+  {id:"sp1",i:"📐",n:"Prima măsurătoare sfoară",t:s=>(s.splits||[]).length>=1},
+  {id:"spdone",i:"🤸",n:"Sfoara la podea!",t:s=>(s.splits||[]).some(x=>(x.f!=null&&x.f<=1)||(x.s!=null&&x.s<=1))}
 ];
 
 /* ================== STARE ================== */
 const KEY = "kungfu_acasa_v1";
-const DEF = {level:0,sessions:[],beer:{},waist:[],sound:true,voice:true,badges:[]};
+const DEF = {level:0,sessions:[],beer:{},waist:[],splits:[],sound:true,voice:true,badges:[]};
 let S = load();
 function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return {...DEF}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -450,7 +526,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const sessDays = s=>new Set(s.sessions.map(x=>x.date));
 
 function xpTotal(){
-  return S.sessions.reduce((a,x)=>a+x.xp,0)+Object.keys(S.beer).length*10+S.waist.length*5;
+  return S.sessions.reduce((a,x)=>a+x.xp,0)+Object.keys(S.beer).length*10+S.waist.length*5+(S.splits||[]).length*5;
 }
 function beltOf(xp){let b=0;BELTS.forEach((x,i)=>{if(xp>=x.xp)b=i});return b}
 function streak(){
@@ -501,24 +577,35 @@ function renderAzi(){
   $("doneToday").style.display=did?"block":"none";
   $("startBtn").textContent=did?"▶ Încă unul (bonus)":"▶ Începe antrenamentul";
   $("beerSw").classList.toggle("on",!!S.beer[today()]);
+  const fm=Math.round(dur(buildSteps("flex",false))/60),lastSp=(S.splits||[])[S.splits.length-1];
+  $("flexMeta").textContent=`~${fm} min · 3–5×/săpt.`+(lastSp?` · ultima: sfoară ${lastSp.f??"–"} cm, spagat ${lastSp.s??"–"} cm`:"");
+  if(!flexMounted&&document.getElementById("v-azi").classList.contains("on")){KFAnim.mount($("flexPrev"),"sfoara");flexMounted=true}
   const dayN=Math.floor(now/864e5);
   $("quote").textContent=QUOTES[dayN%QUOTES.length];
 }
 
+let flexMounted=false;
 /* ================== PROGRAM ================== */
 function renderProgram(){
   $("lvlPick").innerHTML=LEVELS.map((l,i)=>`<button class="${i===S.level?"on":""}" data-l="${i}"><b>${i+1}</b>${l.n}</button>`).join("");
   $("lvlInfo").textContent=LEVELS[S.level].info;
-  const order=[1,2,3,4,5,6,0],td=new Date().getDay();
+  const order=[1,2,3,4,5,6,0,"flex"],td=new Date().getDay();
   $("dayList").innerHTML=order.map(d=>{const w=WK[d];const m=Math.round(dur(buildSteps(d,false))/60);
-    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
-  const used=[...new Set(Object.values(WK).flatMap(w=>w.main))];
+    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"?"Oricând":DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
+  if(!document.getElementById("v-program").classList.contains("on"))return;
+  const used=[...new Set(Object.values(WK).flatMap(w=>w.main).concat(WARM,COOL))];
   $("exList").innerHTML=used.map(k=>{const e=EX[k];
-    const lv=e.lv?`<div class="muted" style="margin-top:4px">📶 ${e.lv.map((v,i)=>`<b>N${i+1}:</b> ${v}`).join(" · ")}</div>`:"";
-    return `<div class="item"><div class="ico">${e.i}</div><div><h3>${e.n}${e.side?' <span class="chip">ambele părți</span>':""}</h3><p style="font-size:.9rem">${e.d}</p><div class="p-cue" style="font-size:.85rem;margin-top:3px">💡 ${e.c}</div>${lv}</div></div>`}).join("");
+    return `<div class="item tap" data-k="${k}"><svg class="ex-anim" data-k="${k}"></svg><div><h3>${e.n}${e.side?' <span class="chip">ambele părți</span>':""}</h3><p style="font-size:.88rem">${e.d}</p><div class="muted" style="font-size:.8rem;margin-top:3px">Atinge pentru animația mare ›</div></div></div>`}).join("");
+  document.querySelectorAll("#exList svg.ex-anim").forEach(sv=>KFAnim.mount(sv,sv.dataset.k,{speed:.9}));
 }
+$("exList").addEventListener("click",e=>{const it=e.target.closest(".item");if(it)openEx(it.dataset.k)});
+function openEx(k){const e=EX[k];$("mName").textContent=e.n;$("mDesc").textContent=e.d;$("mCue").textContent="💡 "+e.c;
+  $("mLv").innerHTML=(e.lv?"📶 "+e.lv.map((v,i)=>`<b>N${i+1}:</b> ${v}`).join("<br>"):"")+(e.side?"<br>↔️ Se face pe ambele părți.":"");
+  $("exModal").classList.add("on");KFAnim.mount($("mAnim"),k)}
+$("mClose").addEventListener("click",()=>{$("exModal").classList.remove("on");$("mAnim").innerHTML=""});
+$("exModal").addEventListener("click",e=>{if(e.target.id==="exModal")$("mClose").click()});
 $("lvlPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;save();renderProgram();renderAzi()});
-$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;startWorkout(+b.dataset.d,false)});
+$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;startWorkout(d==="flex"?"flex":+d,false)});
 
 /* ================== PROGRES ================== */
 function renderProgres(){
@@ -534,19 +621,25 @@ function renderProgres(){
     const first=W[0].cm,last=W[W.length-1].cm,diff=+(last-first).toFixed(1);
     $("waistTxt").innerHTML=`Start: <b>${first} cm</b> · Acum: <b>${last} cm</b> · ${diff<=0?`<span style="color:var(--green)">${diff} cm</span>`:`+${diff} cm`}`;
   } else $("waistTxt").textContent="Încă nicio măsurătoare. Fă una în seara asta ca punct de plecare.";
-  $("waistChart").innerHTML=W.length>1?lineChart(W.slice(-20)):"";
+  $("waistChart").innerHTML=W.length>1?lineChart(W.slice(-20).map(w=>({cm:w.cm}))):"";
+  const SP=S.splits||[];
+  if(SP.length){const l=SP[SP.length-1],f0=SP.find(x=>x.f!=null),s0=SP.find(x=>x.s!=null);
+    $("spTxt").innerHTML=`Sfoara: <b>${l.f??"–"} cm</b>${f0&&l.f!=null?` (start ${f0.f})`:""} · Spagat: <b>${l.s??"–"} cm</b>${s0&&l.s!=null?` (start ${s0.s})`:""}`;}
+  else $("spTxt").textContent="Fă prima măsurătoare — e punctul tău de plecare.";
+  const sf=SP.filter(x=>x.f!=null).slice(-20).map(x=>({cm:x.f})),ss=SP.filter(x=>x.s!=null).slice(-20).map(x=>({cm:x.s}));
+  $("spChart").innerHTML=(sf.length>1?`<div class="muted">Sfoara</div>`+lineChart(sf,"#5fb37a"):"")+(ss.length>1?`<div class="muted">Spagat</div>`+lineChart(ss,"#5a9bd6"):"");
   // centuri
   const xp=xpTotal(),b=beltOf(xp);
   $("beltList").innerHTML=BELTS.map((x,i)=>`<div class="item" style="opacity:${i<=b?1:.45}"><div class="beltbar" style="background:${x.c};margin-top:4px"></div><div style="flex:1"><b>${x.n}</b> <span class="muted">${x.xp} XP</span></div><div>${i<b?"✅":i===b?"👈":"🔒"}</div></div>`).join("");
   $("badges").innerHTML=BADGES.map(x=>`<div class="badge ${x.t(S)?"got":""}"><div>${x.i}</div>${x.n}</div>`).join("");
 }
-function lineChart(W){
+function lineChart(W,col){col=col||"#e6b450";
   const vals=W.map(w=>w.cm),mn=Math.min(...vals)-1,mx=Math.max(...vals)+1,w=600,h=150,p=28;
   const X=i=>p+i*(w-2*p)/(W.length-1),Y=v=>h-p+6-(v-mn)/(mx-mn)*(h-2*p);
   const pts=W.map((x,i)=>`${X(i)},${Y(x.cm)}`).join(" ");
-  const dots=W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.cm)}" r="5" fill="#e6b450"/>`).join("");
+  const dots=W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.cm)}" r="5" fill="${col}"/>`).join("");
   const lab=`<text x="${X(0)}" y="${Y(vals[0])-12}" fill="#b3a598" font-size="20" text-anchor="start">${vals[0]}</text><text x="${X(W.length-1)}" y="${Y(vals[vals.length-1])-12}" fill="#f3ebe3" font-size="20" text-anchor="end">${vals[vals.length-1]}</text>`;
-  return `<svg class="chart" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="#e6b450" stroke-width="3" vector-effect="non-scaling-stroke"/>${dots}${lab}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke"/>${dots}${lab}</svg>`;
 }
 $("waistBtn").addEventListener("click",()=>{
   const v=parseFloat(String($("waistIn").value).replace(",","."));
@@ -555,6 +648,15 @@ $("waistBtn").addEventListener("click",()=>{
   save();$("waistIn").value="";toast("📏 Salvat! +5 XP");checkBadges();renderProgres();renderAzi();
 });
 
+$("spBtn").addEventListener("click",()=>{
+  const n=id=>{const v=String($(id).value).trim().replace(",",".");return v===""?null:parseFloat(v)};
+  const f=n("spF"),sv=n("spS");
+  if(f==null&&sv==null){toast("Introdu cel puțin o valoare (cm)");return}
+  if([f,sv].some(v=>v!=null&&!(v>=0&&v<150))){toast("Valoare invalidă");return}
+  S.splits=S.splits||[];const k=today();const old=S.splits.find(x=>x.date===k);
+  if(old){if(f!=null)old.f=f;if(sv!=null)old.s=sv}else S.splits.push({date:k,f,s:sv});
+  save();$("spF").value="";$("spS").value="";toast("📐 Salvat! +5 XP");checkBadges();renderProgres();renderAzi();
+});
 /* ================== SETĂRI ================== */
 function renderInfo(){$("swSound").classList.toggle("on",S.sound);$("swVoice").classList.toggle("on",S.voice)}
 $("swSound").addEventListener("click",()=>{S.sound=!S.sound;save();renderInfo();if(S.sound)beep(880,.12)});
@@ -566,13 +668,13 @@ $("expBtn").addEventListener("click",()=>{
 });
 $("impIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S=Object.assign({},DEF,d);save();renderAll();toast("Backup importat ✅")}catch(x){toast("Fișier invalid")}};r.readAsText(f)});
-$("resetBtn").addEventListener("click",()=>{if(confirm("Sigur ștergi tot istoricul?")){S={...DEF,sessions:[],beer:{},waist:[],badges:[]};save();renderAll()}});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Sigur ștergi tot istoricul?")){S={...DEF,sessions:[],beer:{},waist:[],splits:[],badges:[]};save();renderAll()}});
 
 /* ================== NAVIGARE ================== */
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
-  renderAll();window.scrollTo(0,0)});
+  flexMounted=false;renderAll();window.scrollTo(0,0)});
 function renderAll(){renderAzi();renderProgram();renderProgres();renderInfo()}
 
 /* ================== CONSTRUIRE PAȘI ================== */
@@ -580,12 +682,22 @@ function exName(k,lvl){const e=EX[k];return e.lv?e.lv[lvl]:e.n}
 function pushEx(arr,k,secs,kind,lvl,round){
   const e=EX[k];const base={k,i:e.i,d:e.d,c:e.c,kind,round};
   if(e.side){
-    arr.push({...base,n:exName(k,lvl)+" — stânga",secs});
-    arr.push({...base,n:exName(k,lvl)+" — dreapta",secs});
+    arr.push({...base,n:exName(k,lvl)+" — stânga",secs,side:"L"});
+    arr.push({...base,n:exName(k,lvl)+" — dreapta",secs,side:"R"});
   } else arr.push({...base,n:exName(k,lvl),secs});
 }
 function buildSteps(day,short){
   const w=WK[day],L=LEVELS[S.level],lvl=S.level,st=[];
+  if(w.flex){
+    const hold=[30,45,60][lvl];
+    ["mars","bratee","solduri"].forEach(k=>pushEx(st,k,short?20:30,"warm",lvl));
+    (short?["balans","flexor","jumsfoara","fluture","sfoara"]:w.main).forEach(k=>{
+      const secs=DYN.includes(k)?20:(EX[k].side?hold:Math.round(hold*1.3));
+      pushEx(st,k,secs,k==="balans"||k==="balanslat"?"warm":"cool",lvl);
+    });
+    pushEx(st,"respiratie",60,"cool",lvl);
+    return st;
+  }
   if(w.recovery){
     const s=short?35:50;
     w.main.forEach(k=>pushEx(st,k,k==="zhan"||k==="respiratie"?(short?60:120):s,"cool",lvl));
@@ -614,7 +726,7 @@ const PH={warm:"Încălzire",work:"Lucru",rest:"Pauză",cool:"Revenire"};
 function startWorkout(day,short){
   const steps=buildSteps(day,short);
   P={day,short,steps,i:0,left:steps[0].secs,paused:false,startedAt:Date.now()};
-  $("pTitle").textContent=WK[day].n+(short?" · 10 min":"");
+  $("pTitle").textContent=WK[day].n+(short?" · scurt":"");
   $("player").classList.add("on");
   requestWake();unlockAudio();
   showStep(true);
@@ -624,7 +736,12 @@ function showStep(announce){
   const s=P.steps[P.i];
   $("player").className="on "+s.kind;
   $("pPhase").textContent=PH[s.kind]+(s.round&&s.kind!=="cool"&&s.kind!=="warm"&&!P.short&&LEVELS[S.level].rounds>1?" · runda "+s.round:"");
-  $("pIcon").textContent=s.i;$("pName").textContent=s.n;$("pDesc").textContent=s.d;
+  const nxx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
+  const showK=s.kind==="rest"&&nxx?nxx.k:s.k, showSide=s.kind==="rest"&&nxx?nxx.side:s.side;
+  KFAnim.mount($("pAnim"),showK||"pauza",{mirror:showSide==="R",speed:s.kind==="rest"?.8:1});
+  $("pSideTag").textContent=showSide==="L"?"◀ partea stângă":showSide==="R"?"partea dreaptă ▶":"";
+  $("pSideTag").style.display=showSide?"block":"none";
+  $("pName").textContent=s.kind==="rest"&&nxx?"Pauză · urmează "+nxx.n:s.n;$("pDesc").textContent=s.kind==="rest"&&nxx?nxx.d:s.d;
   $("pCue").textContent=s.c?"💡 "+s.c:"";
   const nx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
   $("pNext").textContent=nx?"Urmează: "+nx.n:"Ultimul! Hai că poți.";
@@ -662,13 +779,13 @@ $("pClose").addEventListener("click",()=>{
   else if(!confirm("Oprești antrenamentul?"))return;
   stopPlayer();
 });
-function stopPlayer(){clearInterval(tick);tick=null;P=null;$("player").classList.remove("on");releaseWake();try{speechSynthesis.cancel()}catch(e){}}
+function stopPlayer(){clearInterval(tick);tick=null;P=null;$("player").classList.remove("on");$("pAnim").innerHTML="";releaseWake();try{speechSynthesis.cancel()}catch(e){}}
 
 let lastRating=null,lastSession=null;
 function finish(){
   const mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
   const k=today();const first=!sessDays(S).has(k);
-  const xp=P.short?20:(WK[P.day].recovery?25:50);
+  const xp=P.short?20:(WK[P.day].flex?30:WK[P.day].recovery?25:50);
   const bonus=first?0:-Math.round(xp/2); // al doilea în aceeași zi = jumătate
   const sess={date:k,day:P.day,short:P.short,level:S.level,mins,xp:xp+bonus,t:Date.now()};
   S.sessions.push(sess);save();lastSession=sess;
@@ -692,6 +809,7 @@ $("rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("doneOk").addEventListener("click",()=>{$("done").classList.remove("on");renderAll()});
 $("startBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),false));
 $("shortBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),true));
+$("flexBtn").addEventListener("click",()=>startWorkout("flex",false));
 
 function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.t(S)){S.badges.push(b.id);toast("🏅 Insignă nouă: "+b.n)}});save()}
 

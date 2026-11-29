@@ -5,6 +5,8 @@ Aplicație web pentru antrenamentul de seară, acasă, **fără sărituri** (cop
 ## Ce face
 - **Program pe 7 zile** (L: Forța Tigrului · Ma: Pumnii Dragonului · Mi: Trunchiul de Bambus · J: Rădăcinile Stejarului · V: Furtuna Macaralei · S: Ziua Războinicului · D: Ceaiul de Duminică – recuperare)
 - **3 niveluri**: Ucenic (30/30 s × 2 runde) → Discipol (40/20 × 3) → Maestru (45/15 × 3)
+- **Animații pentru fiecare exercițiu** (omuleț SVG, se oglindește pentru partea dreaptă; în pauză arată exercițiul următor)
+- **Drumul spre sfoară**: program de flexibilitate pentru sfoară (față) și spagat (lateral), cu jurnal în cm
 - **Cronometru ghidat**: încălzire, lucru, pauze, revenire cu respirație pentru somn; bip discret, voce română, ecranul rămâne aprins
 - **Motivație**: centuri (albă → neagră) pe bază de XP, serie de zile 🔥, obiectiv 5/7 pe săptămână, insigne, comutator „Azi fără bere”
 - **Talia**: grafic săptămânal (cel mai bun indicator pentru burtă)
