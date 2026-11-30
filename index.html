@@ -372,7 +372,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.7</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.8</p>
 </section>
 </main>
 
@@ -435,8 +435,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=2.7"></script>
-<script src="media.js?v=2.7"></script>
+<script src="anim.js?v=2.8"></script>
+<script src="media.js?v=2.8"></script>
 
 <script>
 "use strict";
@@ -809,6 +809,18 @@ function pushEx(arr,k,secs,kind,lvl,round){
   } else arr.push({...base,n:exName(k,lvl),secs});
 }
 function buildSteps(day,short){
+  const raw=buildStepsRaw(day,short), out=[];
+  raw.forEach(x=>{
+    const pv=out[out.length-1];
+    if(pv&&pv.kind!=="rest"&&x.kind!=="rest"){
+      const sameEx=pv.k===x.k;
+      out.push({kind:"rest",n:"Pregătire",i:"💧",secs:sameEx?5:10,d:sameEx?"Schimbă partea.":"Respiră și pregătește poziția.",c:"",round:x.round,prep:true});
+    }
+    out.push(x);
+  });
+  return out;
+}
+function buildStepsRaw(day,short){
   const w=WK[day],L=LEVELS[S.level],lvl=S.level,st=[];
   if(w.flex){
     const hold=[30,45,60][lvl];
@@ -875,7 +887,7 @@ function showStep(announce){
 }
 function sideKey(sd){return sd==="L"?"p_stanga":sd==="R"?"p_dreapta":null}
 function announceStep(s,nx){
-  if(!S.voice)return;
+  if(!S.voice||s.prep)return;
   const prev=P.steps[P.i-1], keys=[];
   if(P.i===0) keys.push("p_start");
   if(s.kind==="rest"&&nx){keys.push("p_pauza");}
