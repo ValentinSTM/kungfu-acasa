@@ -107,6 +107,10 @@ details ul{padding-left:18px}
 /* Player */
 #player{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 #player.on{display:flex}
+#player.paused .p-anim{opacity:.35}
+#pPausedBadge{display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;background:rgba(0,0,0,.75);color:#fff;font-weight:800;font-size:1.4rem;padding:14px 22px;border-radius:16px;border:2px solid var(--gold);pointer-events:none;text-align:center}
+#player.paused #pPausedBadge{display:block}
+#player.paused #pPlay{background:var(--green);border-color:var(--green)}
 .p-top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.9rem}
 .p-prog{height:5px;background:var(--bg2);border-radius:5px;margin:10px 0 0;overflow:hidden}
 .p-prog div{height:100%;background:var(--gold);transition:width .3s}
@@ -368,7 +372,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.6</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.7</p>
 </section>
 </main>
 
@@ -395,6 +399,7 @@ svg.kf-media{object-fit:contain}
     <div class="p-cue" id="pCue"></div>
     <div class="p-next" id="pNext"></div>
   </div>
+  <div id="pPausedBadge">⏸ OPRIT<br><small style="font-weight:600;font-size:.85rem">apasă „Continuă” sau pe cronometru</small></div>
   <div class="p-ctrl">
     <button id="pPrev">⏮</button>
     <button class="main" id="pPlay">⏸ Pauză</button>
@@ -430,8 +435,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=2.6"></script>
-<script src="media.js?v=2.6"></script>
+<script src="anim.js?v=2.7"></script>
+<script src="media.js?v=2.7"></script>
 
 <script>
 "use strict";
@@ -839,26 +844,26 @@ const dur=st=>st.reduce((a,s)=>a+s.secs,0);
 
 /* ================== PLAYER ================== */
 let P=null,tick=null,wakeLock=null;
-const PH={warm:"Încălzire",work:"Lucru",rest:"Pauză",cool:"Revenire"};
+const PH={warm:"Încălzire",work:"Lucru",rest:"Odihnă",cool:"Revenire"};
 function startWorkout(day,short){
   const steps=buildSteps(day,short);
-  P={day,short,steps,i:0,left:steps[0].secs,paused:false,startedAt:Date.now()};
+  P={day,short,steps,i:0,left:steps[0].secs,endAt:Date.now()+steps[0].secs*1000,paused:false,startedAt:Date.now()};
   $("pTitle").textContent=WK[day].n+(short?" · scurt":"");
   $("player").classList.add("on");
   requestWake();unlockAudio();KFMedia.warm();
   showStep(true);
-  clearInterval(tick);tick=setInterval(onTick,1000);
+  clearInterval(tick);tick=setInterval(onTick,250);
 }
 function showStep(announce){
   const s=P.steps[P.i];
-  $("player").className="on "+s.kind;
+  $("player").className="on "+s.kind+(P.paused?" paused":"");
   $("pPhase").textContent=PH[s.kind]+(s.round&&s.kind!=="cool"&&s.kind!=="warm"&&!P.short&&LEVELS[S.level].rounds>1?" · runda "+s.round:"");
   const nxx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
   const showK=s.kind==="rest"&&nxx?nxx.k:s.k, showSide=s.kind==="rest"&&nxx?nxx.side:s.side;
   if(P.shown!==showK+"|"+showSide){KFMedia.show($("pAnim"),showK||"pauza",{mirror:showSide==="R",speed:s.kind==="rest"?.8:1});P.shown=showK+"|"+showSide;}
   $("pSideTag").textContent=showSide==="L"?"◀ partea stângă":showSide==="R"?"partea dreaptă ▶":"";
   $("pSideTag").style.display=showSide?"block":"none";
-  $("pName").textContent=s.kind==="rest"&&nxx?"Pauză · urmează "+nxx.n:s.n;$("pDesc").textContent=s.kind==="rest"&&nxx?nxx.d:s.d;
+  $("pName").textContent=s.kind==="rest"&&nxx?"💧 Odihnă · urmează "+nxx.n:s.n;$("pDesc").textContent=s.kind==="rest"&&nxx?nxx.d:s.d;
   $("pCue").textContent=s.c?"💡 "+s.c:"";
   const nx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
   $("pNext").textContent=nx?"Urmează: "+nx.n:"Ultimul! Hai că poți.";
@@ -873,7 +878,7 @@ function announceStep(s,nx){
   if(!S.voice)return;
   const prev=P.steps[P.i-1], keys=[];
   if(P.i===0) keys.push("p_start");
-  if(s.kind==="rest"&&nx){keys.push("p_pauza",nx.k,sideKey(nx.side));}
+  if(s.kind==="rest"&&nx){keys.push("p_pauza");}
   else{
     if(s.kind==="warm"&&(!prev||prev.kind!=="warm")) keys.push("p_incalzire");
     if(s.kind==="cool"&&prev&&prev.kind!=="cool") keys.push("p_revenire");
@@ -882,32 +887,51 @@ function announceStep(s,nx){
     if(lastWork) keys.push("p_ultimul");
     keys.push(s.k,sideKey(s.side));
   }
-  const txt=s.kind==="rest"&&nx?"Pauză. Urmează "+nx.n:s.n;
+  const txt=s.kind==="rest"&&nx?"Pauză. Respiră.":s.n;
   KFMedia.say(keys,()=>say(txt));
 }
 function updTime(){
   const s=P.steps[P.i];$("pTime").textContent=P.left;
   $("pArc").style.strokeDashoffset=553*(1-P.left/s.secs);
 }
+function goStep(i){ P.i=i; P.left=P.steps[i].secs; P.endAt=Date.now()+P.left*1000; showStep(true); }
 function onTick(){
   if(!P||P.paused)return;
-  P.left--;
+  const left=Math.max(0,Math.ceil((P.endAt-Date.now())/1000));
+  if(left===P.left)return;
+  // dacă telefonul a „adormit” timerul, nu sărim pași: continuăm de unde a rămas
+  if(P.left-left>3){P.endAt=Date.now()+P.left*1000;return}
+  P.left=left;
   if(P.left<=3&&P.left>0)beep(660,.08);
   const cs=P.steps[P.i];
   if(S.voice&&cs.kind==="work"&&cs.secs>=30){
     if(P.left===10) KFMedia.say(["p_zece"]);
     else if(P.left===Math.floor(cs.secs/2)&&Math.random()<.4) KFMedia.say([Math.random()<.5?"p_bine":"p_spate"]);
   }
+  if(S.voice&&cs.kind==="rest"&&P.left===Math.min(10,cs.secs-5)){
+    const nx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
+    if(nx) KFMedia.say([nx.k,sideKey(nx.side)],()=>say("Urmează "+nx.n));
+  }
   if(P.left<=0){
     beep(990,.18);
     if(P.i>=P.steps.length-1){finish();return}
-    P.i++;P.left=P.steps[P.i].secs;showStep(true);return;
+    goStep(P.i+1);return;
   }
   updTime();
 }
-$("pPlay").addEventListener("click",()=>{if(!P)return;P.paused=!P.paused;$("pPlay").textContent=P.paused?"▶ Continuă":"⏸ Pauză"});
-$("pSkip").addEventListener("click",()=>{if(!P)return;if(P.i>=P.steps.length-1){finish();return}P.i++;P.left=P.steps[P.i].secs;showStep(true)});
-$("pPrev").addEventListener("click",()=>{if(!P)return;if(P.i>0)P.i--;P.left=P.steps[P.i].secs;showStep(true)});
+function setPaused(v){
+  if(!P)return;
+  P.paused=v;
+  if(v){ KFMedia.stop(); try{speechSynthesis.cancel()}catch(e){} $("pAnim").querySelectorAll("video").forEach(x=>{try{x.pause()}catch(e){}}); }
+  else { P.endAt=Date.now()+P.left*1000; $("pAnim").querySelectorAll("video").forEach(x=>{try{x.play().catch(()=>{})}catch(e){}}); }
+  $("player").classList.toggle("paused",v);
+  $("pPlay").textContent=v?"▶ Continuă":"⏸ Pauză";
+  updTime();
+}
+$("pPlay").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(P)setPaused(!P.paused)});
+$("pTime").parentElement.addEventListener("click",()=>{if(P)setPaused(!P.paused)});
+$("pSkip").addEventListener("click",()=>{if(!P)return;if(P.i>=P.steps.length-1){finish();return}goStep(P.i+1)});
+$("pPrev").addEventListener("click",()=>{if(!P)return;goStep(Math.max(0,P.i-1))});
 $("pClose").addEventListener("click",()=>{
   if(!P)return;
   const pct=P.i/P.steps.length;
@@ -970,7 +994,7 @@ let tT=null;function toast(t){const el=$("toast");el.textContent=t;el.classList.
 renderAll();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadSW&&!reloaded){reloaded=true;location.reload()} });
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!hadSW||reloaded)return; const go=()=>{ if(P){setTimeout(go,5000);return} reloaded=true; location.reload(); }; go(); });
   navigator.serviceWorker.register("sw.js").then(r=>{ r.update().catch(()=>{}); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") r.update().catch(()=>{}) }); }).catch(()=>{});
 }
 </script>
