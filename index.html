@@ -74,6 +74,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .cal .s1{background:#2f5a3c;color:#dff}
 .cal .s2{background:var(--green);color:#0b1a10;font-weight:700}
 .cal .beer{box-shadow:inset 0 -3px 0 var(--gold)}
+.cal .drank{box-shadow:inset 0 -3px 0 var(--red)}
+.beer-ctl{display:flex;align-items:center;gap:10px}
+.beer-ctl button{width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:1.4rem;font-weight:700}
+.beer-ctl .n{min-width:44px;text-align:center;font-size:1.6rem;font-weight:800}
+.beer-week{height:10px;background:var(--bg2);border-radius:8px;overflow:hidden;margin-top:10px}
+.beer-week>div{height:100%;border-radius:8px;transition:width .4s}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.7rem;color:var(--mut)}
+.bars .b i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--gold);min-height:2px}
+.bars .b i.over{background:var(--red)}
+.bars .b span{margin-top:4px}
+input[type=time]{font:inherit;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:1.1rem}
 input[type=number]{font:inherit;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;width:110px;font-size:1.1rem}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .badge{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:.75rem;color:var(--mut);opacity:.4}
@@ -181,10 +193,12 @@ svg.kf-media{object-fit:contain}
   </div>
 
   <div class="card">
-    <div class="toggle">
-      <div><b>🍺🚫 Azi fără bere</b><div class="muted">Burta se topește mai mult în bucătărie decât pe covor. +10 XP</div></div>
-      <div class="sw" id="beerSw" role="switch" tabindex="0"></div>
+    <div class="row between">
+      <div><b>🍺 Bere azi</b><div class="muted" id="beerHint">Notează seara câte ai băut (1 = 33 cl)</div></div>
+      <div class="beer-ctl"><button id="beerMinus" aria-label="minus">−</button><div class="n" id="beerN">–</div><button id="beerPlus" aria-label="plus">+</button></div>
     </div>
+    <div class="row between" style="margin-top:12px"><span class="muted" id="beerWeekTxt"></span><span class="muted" id="beerKcal"></span></div>
+    <div class="beer-week"><div id="beerWeekBar"></div></div>
   </div>
 
   <div class="card">
@@ -220,6 +234,7 @@ svg.kf-media{object-fit:contain}
       <span class="muted"><span style="color:var(--green)">■</span> antrenament</span>
       <span class="muted"><span style="color:#2f5a3c">■</span> varianta scurtă</span>
       <span class="muted"><span style="color:var(--gold)">▁</span> fără bere</span>
+      <span class="muted"><span style="color:var(--red)">▁</span> cu bere</span>
     </div>
   </div>
 
@@ -232,6 +247,17 @@ svg.kf-media{object-fit:contain}
     </div>
     <div id="waistChart" style="margin-top:12px"></div>
     <div class="muted" id="waistTxt"></div>
+  </div>
+
+  <h2>Berea pe săptămâni</h2>
+  <div class="card">
+    <p class="muted">O bere de 33 cl are ~140–150 kcal. 7 beri pe săptămână ≈ 1.000 kcal, cam cât ard 4–5 antrenamente de-ale tale.</p>
+    <div class="bars" id="beerBars"></div>
+    <div class="row between" style="margin-top:12px">
+      <span class="muted">Ținta mea pe săptămână:</span>
+      <div class="beer-ctl"><button id="goalMinus">−</button><div class="n" id="beerGoal">4</div><button id="goalPlus">+</button></div>
+    </div>
+    <div class="muted" id="beerStats" style="margin-top:8px"></div>
   </div>
 
   <h2>Sfoara & spagatul</h2>
@@ -315,6 +341,16 @@ svg.kf-media{object-fit:contain}
     <div class="toggle"><div><b>🗣 Voce</b><div class="muted">Citește numele exercițiului (dacă telefonul are voce română)</div></div><div class="sw" id="swVoice"></div></div>
   </div>
 
+  <h2>Memento zilnic</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px">Pune în calendarul telefonului un eveniment zilnic, cu alarmă. Telefonul îți va suna la ora aleasă, chiar dacă aplicația e închisă.</p>
+    <div class="row wrap">
+      <input type="time" id="remTime" value="21:15">
+      <button class="btn small" id="remBtn">📅 Adaugă în calendar</button>
+    </div>
+    <p class="muted" style="margin-top:8px;font-size:.85rem">Se descarcă un fișier <b>.ics</b>. Deschide-l și apasă „Adaugă” sau „Salvează”. Pe Android, dacă nu se deschide singur, alege Google Calendar.</p>
+  </div>
+
   <h2>Backup</h2>
   <div class="card">
     <p class="muted" style="margin-bottom:10px">Datele stau doar pe telefonul tău. Exportă din când în când.</p>
@@ -324,7 +360,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.1</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.2</p>
 </section>
 </main>
 
@@ -507,7 +543,9 @@ const BADGES = [
   {id:"n10",i:"💪",n:"10 antrenamente",t:s=>s.sessions.length>=10},
   {id:"n30",i:"🏯",n:"30 antrenamente",t:s=>s.sessions.length>=30},
   {id:"n100",i:"⛩️",n:"100 antrenamente",t:s=>s.sessions.length>=100},
-  {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>Object.keys(s.beer).length>=7},
+  {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>beerFreeDays(s)>=7},
+  {id:"beerwk",i:"🎯",n:"O săptămână sub țintă",t:s=>beerGoodWeeks(s)>=1},
+  {id:"beer30",i:"🏆",n:"30 de seri fără bere",t:s=>beerFreeDays(s)>=30},
   {id:"waist1",i:"📏",n:"Prima măsurătoare",t:s=>s.waist.length>=1},
   {id:"waist3",i:"📉",n:"-3 cm talie",t:s=>s.waist.length>=2&&(s.waist[0].cm-Math.min(...s.waist.map(w=>w.cm)))>=3},
   {id:"lvl3",i:"🥷",n:"Nivel Maestru",t:s=>s.level>=2},
@@ -518,7 +556,7 @@ const BADGES = [
 
 /* ================== STARE ================== */
 const KEY = "kungfu_acasa_v1";
-const DEF = {level:0,sessions:[],beer:{},waist:[],splits:[],sound:true,voice:true,badges:[]};
+const DEF = {level:0,sessions:[],beer:{},drinks:{},beerGoal:4,waist:[],splits:[],sound:true,voice:true,badges:[]};
 let S = load();
 function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return {...DEF}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -530,7 +568,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const sessDays = s=>new Set(s.sessions.map(x=>x.date));
 
 function xpTotal(){
-  return S.sessions.reduce((a,x)=>a+x.xp,0)+Object.keys(S.beer).length*10+S.waist.length*5+(S.splits||[]).length*5;
+  return S.sessions.reduce((a,x)=>a+x.xp,0)+beerFreeDays(S)*10+S.waist.length*5+(S.splits||[]).length*5;
 }
 function beltOf(xp){let b=0;BELTS.forEach((x,i)=>{if(xp>=x.xp)b=i});return b}
 function streak(){
@@ -580,7 +618,7 @@ function renderAzi(){
   const did=set.has(today());
   $("doneToday").style.display=did?"block":"none";
   $("startBtn").textContent=did?"▶ Încă unul (bonus)":"▶ Începe antrenamentul";
-  $("beerSw").classList.toggle("on",!!S.beer[today()]);
+  renderBeer();
   const fm=Math.round(dur(buildSteps("flex",false))/60),lastSp=(S.splits||[])[S.splits.length-1];
   $("flexMeta").textContent=`~${fm} min · 3–5×/săpt.`+(lastSp?` · ultima: sfoară ${lastSp.f??"–"} cm, spagat ${lastSp.s??"–"} cm`:"");
   if(!flexMounted&&document.getElementById("v-azi").classList.contains("on")){KFMedia.show($("flexPrev"),"sfoara");flexMounted=true}
@@ -617,7 +655,7 @@ function renderProgres(){
   const ws=addDays(weekStart(new Date()),-28);let html=DAYS.slice(1).concat("D").map(x=>`<div style="background:none">${x}</div>`).join("");
   const m={};S.sessions.forEach(s=>{m[s.date]=Math.max(m[s.date]||0,s.short?1:2)});
   for(let i=0;i<35;i++){const d=addDays(ws,i),k=dkey(d);const fut=d>new Date();
-    html+=`<div class="${m[k]?"s"+m[k]:""} ${S.beer[k]?"beer":""}" style="${fut?"opacity:.3":""}${k===today()?";outline:2px solid var(--gold)":""}">${d.getDate()}</div>`}
+    html+=`<div class="${m[k]?"s"+m[k]:""} ${beerOn(k)===0?"beer":beerOn(k)>0?"drank":""}" style="${fut?"opacity:.3":""}${k===today()?";outline:2px solid var(--gold)":""}">${d.getDate()}</div>`}
   $("cal").innerHTML=html;
   // talie
   const W=S.waist;
@@ -635,6 +673,7 @@ function renderProgres(){
   // centuri
   const xp=xpTotal(),b=beltOf(xp);
   $("beltList").innerHTML=BELTS.map((x,i)=>`<div class="item" style="opacity:${i<=b?1:.45}"><div class="beltbar" style="background:${x.c};margin-top:4px"></div><div style="flex:1"><b>${x.n}</b> <span class="muted">${x.xp} XP</span></div><div>${i<b?"✅":i===b?"👈":"🔒"}</div></div>`).join("");
+  renderBeerProgress();
   $("badges").innerHTML=BADGES.map(x=>`<div class="badge ${x.t(S)?"got":""}"><div>${x.i}</div>${x.n}</div>`).join("");
 }
 function lineChart(W,col){col=col||"#e6b450";
@@ -665,14 +704,72 @@ $("spBtn").addEventListener("click",()=>{
 function renderInfo(){$("swSound").classList.toggle("on",S.sound);$("swVoice").classList.toggle("on",S.voice)}
 $("swSound").addEventListener("click",()=>{S.sound=!S.sound;save();renderInfo();if(S.sound)beep(880,.12)});
 $("swVoice").addEventListener("click",()=>{S.voice=!S.voice;save();renderInfo();if(S.voice)KFMedia.say(["p_start"],()=>say("Vocea e pornită"))});
-$("beerSw").addEventListener("click",()=>{const k=today();if(S.beer[k])delete S.beer[k];else{S.beer[k]=1;toast("🍵 Bravo! +10 XP")}save();checkBadges();renderAzi()});
+/* ================== BERE ================== */
+function beerOn(k){ if(S.drinks&&S.drinks[k]!=null) return S.drinks[k]; if(S.beer&&S.beer[k]) return 0; return null; }
+function beerFreeDays(s){ const ks=new Set([...Object.keys(s.beer||{}), ...Object.keys(s.drinks||{})]); let n=0; ks.forEach(k=>{const v=(s.drinks&&s.drinks[k]!=null)?s.drinks[k]:(s.beer&&s.beer[k]?0:null); if(v===0)n++}); return n; }
+function beerWeek(d,s){ s=s||S; const ws=weekStart(d); let n=0,logged=0; for(let i=0;i<7;i++){const k=dkey(addDays(ws,i)); const v=(s.drinks&&s.drinks[k]!=null)?s.drinks[k]:(s.beer&&s.beer[k]?0:null); if(v!=null){n+=v;logged++}} return {n,logged}; }
+function beerGoodWeeks(s){ let c=0; for(let w=1;w<=12;w++){const r=beerWeek(addDays(new Date(),-7*w),s); if(r.logged>=5&&r.n<=(s.beerGoal??4))c++} return c; }
+function setBeer(v){
+  const k=today(); S.drinks=S.drinks||{};
+  const was=beerOn(k);
+  if(v<0) v=0;
+  S.drinks[k]=v; if(S.beer) delete S.beer[k];
+  save();
+  if(v===0&&was!==0) toast("🍵 Seară fără bere! +10 XP");
+  checkBadges(); renderAzi(); if(document.getElementById("v-progres").classList.contains("on")) renderProgres();
+}
+function renderBeer(){
+  const k=today(), v=beerOn(k), g=S.beerGoal??4, w=beerWeek(new Date());
+  $("beerN").textContent=v==null?"–":v;
+  $("beerHint").textContent=v==null?"Notează seara câte ai băut (1 = 33 cl)":v===0?"Seară fără bere 🍵 +10 XP":`≈ ${v*145} kcal azi`;
+  $("beerWeekTxt").textContent=`Săptămâna asta: ${w.n} / țintă ${g}`;
+  $("beerKcal").textContent=w.n?`≈ ${w.n*145} kcal`:"";
+  const pct=Math.min(100,g?w.n/g*100:(w.n?100:0));
+  const bar=$("beerWeekBar"); bar.style.width=Math.max(pct,w.n?6:0)+"%"; bar.style.background=w.n>g?"var(--red)":w.n>=g*.75?"var(--gold)":"var(--green)";
+}
+$("beerPlus").addEventListener("click",()=>{const v=beerOn(today()); setBeer(v==null?1:v+1)});
+$("beerMinus").addEventListener("click",()=>{const v=beerOn(today()); setBeer(v==null?0:v-1)});
+function renderBeerProgress(){
+  const g=S.beerGoal??4; $("beerGoal").textContent=g;
+  let html="", weeks=[];
+  for(let w=7;w>=0;w--){const d=addDays(new Date(),-7*w); weeks.push({d,...beerWeek(d)})}
+  const mx=Math.max(g,...weeks.map(x=>x.n),1);
+  weeks.forEach((x,i)=>{const lab=i===7?"acum":dkey(weekStart(x.d)).slice(8)+"."+dkey(weekStart(x.d)).slice(5,7);
+    html+=`<div class="b"><small>${x.logged?x.n:""}</small><i class="${x.n>g?"over":""}" style="height:${x.logged?Math.max(2,x.n/mx*100):0}%;${x.logged?"":"opacity:.2"}"></i><span>${lab}</span></div>`});
+  $("beerBars").innerHTML=html;
+  const free=beerFreeDays(S), good=beerGoodWeeks(S);
+  const last4=weeks.slice(3,7).filter(x=>x.logged), avg=last4.length?(last4.reduce((a,x)=>a+x.n,0)/last4.length):null;
+  $("beerStats").innerHTML=`🍵 Seri fără bere: <b>${free}</b> · 🎯 Săptămâni sub țintă: <b>${good}</b>`+(avg!=null?`<br>Media ultimelor săptămâni: <b>${avg.toFixed(1)}</b> beri ≈ ${Math.round(avg*145)} kcal/săpt.`:"");
+}
+$("goalMinus").addEventListener("click",()=>{S.beerGoal=Math.max(0,(S.beerGoal??4)-1);save();renderBeerProgress();renderBeer()});
+$("goalPlus").addEventListener("click",()=>{S.beerGoal=Math.min(30,(S.beerGoal??4)+1);save();renderBeerProgress();renderBeer()});
+
+/* ================== MEMENTO (calendar .ics) ================== */
+$("remBtn").addEventListener("click",()=>{
+  const t=($("remTime").value||"21:15").split(":"); const hh=t[0].padStart(2,"0"), mm=(t[1]||"00").padStart(2,"0");
+  const d=new Date(); const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||"Europe/Copenhagen";
+  const endM=(+hh*60+(+mm)+25), eh=String(Math.floor(endM/60)%24).padStart(2,"0"), em=String(endM%60).padStart(2,"0");
+  const url=location.href.split("#")[0].split("?")[0];
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KungFuAcasa//RO","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    "BEGIN:VEVENT","UID:kungfu-acasa-"+Date.now()+"@valentinstm.github.io","DTSTAMP:"+stamp,
+    "DTSTART;TZID="+tz+":"+ymd+"T"+hh+mm+"00","DTEND;TZID="+tz+":"+ymd+"T"+eh+em+"00",
+    "RRULE:FREQ=DAILY","SUMMARY:🥋 Kung-Fu Acasă – antrenamentul de seară",
+    "DESCRIPTION:20–25 min. Deschide aplicația: "+url,"URL:"+url,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Timpul pentru antrenament!","TRIGGER:PT0M","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const blob=new Blob([ics],{type:"text/calendar"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="kungfu-acasa-memento.ics"; document.body.appendChild(a); a.click(); a.remove();
+  toast("📅 Deschide fișierul și adaugă-l în calendar");
+});
 $("expBtn").addEventListener("click",()=>{
   const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kungfu-acasa-backup-"+today()+".json";a.click();
 });
 $("impIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S=Object.assign({},DEF,d);save();renderAll();toast("Backup importat ✅")}catch(x){toast("Fișier invalid")}};r.readAsText(f)});
-$("resetBtn").addEventListener("click",()=>{if(confirm("Sigur ștergi tot istoricul?")){S={...DEF,sessions:[],beer:{},waist:[],splits:[],badges:[]};save();renderAll()}});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Sigur ștergi tot istoricul?")){S={...DEF,sessions:[],beer:{},drinks:{},waist:[],splits:[],badges:[]};save();renderAll()}});
 
 /* ================== NAVIGARE ================== */
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
