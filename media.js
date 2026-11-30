@@ -2,7 +2,7 @@
    Dacă un exercițiu nu are clip, se folosește animația desenată (anim.js). */
 (function () {
   "use strict";
-  const VIDEOS = ["aplecare","balans","balanslat","birddog","bratee","catarator","copil","deadbug","fandari","figura4","flexor","flotari","fluture","genu","genucot","genunchi","gongbu","gongbupumni","jumsfoara","lateral","lovfata","mabu","mabupumni","mars","palme","perete","pisica","pod","porumbel","pubu","respiratie","sfoara","solduri","spagat","straddle","superman","torsiune","tranzitii","umbra","xubu","zhan"];
+  const VIDEOS = ["aplecare","balans","balanslat","birddog","bratee","catarator","copil","deadbug","fandari","figura4","flexor","flotari","fluture","genu","genucot","genunchi","gongbu","gongbupumni","jumsfoara","lateral","lovfata","mabu","mabupumni","mars","palme","perete","pisica","plank","pod","porumbel","pubu","respiratie","sfoara","solduri","spagat","straddle","superman","torsiune","tranzitii","umbra","xubu","zhan"];
   const ALIAS = { genusoare: "genu" };
   const VOICE = ["p_start","p_incalzire","p_pauza","p_revenire","p_stanga","p_dreapta","p_runda","p_zece","p_ultimul","p_bine","p_spate","p_gata",
     "mars","bratee","solduri","pisica","genusoare","balans","balanslat","mabu","mabupumni","gongbu","gongbupumni","tranzitii","xubu","lovfata","genunchi","umbra","palme","genu","flotari","fandari","pod","perete","dips","superman","plank","lateral","deadbug","birddog","catarator","genucot","aplecare","flexor","copil","figura4","zhan","respiratie","torsiune","jumsfoara","porumbel","fluture","pubu","straddle","sfoara","spagat"];

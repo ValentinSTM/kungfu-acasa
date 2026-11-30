@@ -5,7 +5,7 @@ Aplicație web pentru antrenamentul de seară, acasă, **fără sărituri** (cop
 ## Ce face
 - **Program pe 7 zile** (L: Forța Tigrului · Ma: Pumnii Dragonului · Mi: Trunchiul de Bambus · J: Rădăcinile Stejarului · V: Furtuna Macaralei · S: Ziua Războinicului · D: Ceaiul de Duminică – recuperare)
 - **3 niveluri**: Ucenic (30/30 s × 2 runde) → Discipol (40/20 × 3) → Maestru (45/15 × 3)
-- **Clipuri video cu un maestru kung-fu** pentru 41 de exerciții (generate cu ElevenLabs Image & Video, model Gemini Omni Flash 1.2) și **vocea antrenorului în română** (ElevenLabs, vocea „Claudiu”). Unde nu există clip, se folosește animația desenată.
+- **Clipuri video cu un maestru kung-fu** pentru 42 de exerciții (generate cu ElevenLabs Image & Video, model Gemini Omni Flash 1.2) și **vocea antrenorului în română** (ElevenLabs, vocea „Claudiu”). Unde nu există clip, se folosește animația desenată.
 - **Animații desenate de rezervă** (omuleț SVG, se oglindește pentru partea dreaptă; în pauză arată exercițiul următor)
 - **Drumul spre sfoară**: program de flexibilitate pentru sfoară (față) și spagat (lateral), cu jurnal în cm
 - **Cronometru ghidat**: încălzire, lucru, pauze, revenire cu respirație pentru somn; bip discret, voce română, ecranul rămâne aprins
