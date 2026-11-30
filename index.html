@@ -164,7 +164,7 @@ svg.kf-media{object-fit:contain}
 
   <div class="card">
     <div class="row between">
-      <div class="belt"><div class="beltbar" id="beltBar"></div><div><b id="beltName">Centura albă</b><div class="muted" id="beltNext"></div></div></div>
+      <div class="belt"><div class="beltbar" id="beltBar"></div><div><b id="beltName">Eșarfa albă 白</b><div class="muted" id="beltNext"></div></div></div>
       <div class="chip" id="xpChip">0 XP</div>
     </div>
     <div class="xpbar"><div id="xpFill" style="width:0"></div></div>
@@ -272,8 +272,8 @@ svg.kf-media{object-fit:contain}
     <div class="muted" id="spTxt"></div>
   </div>
 
-  <h2>Centuri și insigne</h2>
-  <p class="muted" style="margin:-4px 0 10px">Centurile din aplicație sunt pentru motivație, nu grade oficiale. Vezi „Centuri reale?” la Info.</p>
+  <h2>Eșarfe, grade și insigne</h2>
+  <p class="muted" style="margin:-4px 0 10px">Treptele sunt inspirate din eșarfele (腰带 yāodài) școlilor de kung-fu și din sistemul chinezesc Duan Wei. Sunt pentru motivație, nu grade oficiale. Detalii la Info.</p>
   <div class="card">
     <div class="list" id="beltList"></div>
   </div>
@@ -316,14 +316,16 @@ svg.kf-media{object-fit:contain}
     </ul>
   </details>
   <details>
-    <summary>🥋 Centuri reale în wushu, singur acasă?</summary>
-    <p><b>Centurile din aplicație sunt doar pentru motivație.</b> Pentru un grad recunoscut ai trei variante:</p>
+    <summary>🐉 Gradele în wushu: cum e de fapt în China</summary>
+    <p><b>Sistemul oficial chinezesc este Duan Wei (段位制)</b>, creat de Asociația Chineză de Wushu. Are 9 trepte, în trei niveluri, cu embleme de animale, nu culori de centură:</p>
     <ul>
-      <li><b>Școli online cu examen pe video</b> — înveți după lecțiile lor, filmezi programul cerut și primești certificat. Gradul e valabil doar în școala/organizația respectivă; verifică cine îl emite.</li>
-      <li><b>Sistemul oficial Duan Wei</b> al Asociației Chineze de Wushu (9 Duan + 3 trepte preliminare) — examenele se dau în persoană, la federații sau evenimente, nu doar acasă.</li>
-      <li><b>Un club local</b> de kung-fu/wushu/tai chi în Danemarca — 1–2 ore pe săptămână cu instructor + antrenamentul de acasă e cea mai rapidă cale. Multe cluburi au grupe pentru adulți începători.</li>
+      <li><b>Duan 1–3</b>, nivelul de bază: 🦅 vulturul albastru 青鹰, de argint 银鹰 și de aur 金鹰</li>
+      <li><b>Duan 4–6</b>, nivelul mediu: 🐅 tigrul albastru, de argint și de aur</li>
+      <li><b>Duan 7–9</b>, maeștri: 🐉 dragonul albastru, de argint și de aur</li>
     </ul>
-    <p>Sfat: acasă construiești forța, mobilitatea și pozițiile (exact ce face aplicația). Tehnica corectă se corectează cel mai bine cu un ochi din afară.</p>
+    <p><b>Eșarfele colorate</b> (腰带 yāodài), legate peste haina de wushu, sunt folosite de multe școli de kung-fu pentru gradele de început. Culorile diferă de la școală la școală; nu există o ordine unică mondială. Ordinea alb → galben → portocaliu → verde → albastru → maro → negru, cu centură legată cu nod, vine din judo și karate. Aici am scos portocaliul și maroul și am pus <b>roșul</b>, culoarea norocului și a curajului în China.</p>
+    <p><b>În România</b>, Federația Română de Wushu Kungfu omologhează gradele inferioare (de la alb la negru), apoi Duan 1–6.</p>
+    <p><b>Grad real, de acasă?</b> Examenele Duan Wei se dau în persoană, la o federație sau la un eveniment autorizat. Calea cea mai simplă: un club de wushu sau kung-fu din Danemarca, 1–2 ore pe săptămână, plus antrenamentul de acasă. Pozițiile, forța și flexibilitatea pe care le lucrezi aici sunt exact baza cerută la Duan 1–3.</p>
   </details>
   <details>
     <summary>⚠️ Siguranță (44 de ani)</summary>
@@ -360,7 +362,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.2</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.3</p>
 </section>
 </main>
 
@@ -508,13 +510,15 @@ const LEVELS = [
 ];
 
 const BELTS = [
-  {n:"Centura albă",xp:0,c:"#f2f2f2"},
-  {n:"Centura galbenă",xp:150,c:"#f1d23a"},
-  {n:"Centura portocalie",xp:400,c:"#ef8a2b"},
-  {n:"Centura verde",xp:800,c:"#3fa35b"},
-  {n:"Centura albastră",xp:1400,c:"#3b7dd8"},
-  {n:"Centura maro",xp:2200,c:"#7a4a2a"},
-  {n:"Centura neagră",xp:3200,c:"#111"}
+  {n:"Eșarfa albă 白",xp:0,c:"#f2f2f2"},
+  {n:"Eșarfa galbenă 黄",xp:150,c:"#f1d23a"},
+  {n:"Eșarfa verde 绿",xp:400,c:"#3fa35b"},
+  {n:"Eșarfa albastră 蓝",xp:800,c:"#3b7dd8"},
+  {n:"Eșarfa roșie 红",xp:1400,c:"#d8342b"},
+  {n:"Eșarfa neagră 黑",xp:2200,c:"#111"},
+  {n:"🦅 Vulturul albastru 青鹰 (spiritul 1 Duan)",xp:3200,c:"linear-gradient(90deg,#1f4fa8,#6aa5ff)"},
+  {n:"🦅 Vulturul de argint 银鹰 (spiritul 2 Duan)",xp:4500,c:"linear-gradient(90deg,#8d96a3,#e8edf3)"},
+  {n:"🦅 Vulturul de aur 金鹰 (spiritul 3 Duan)",xp:6000,c:"linear-gradient(90deg,#b8860b,#ffd966)"}
 ];
 
 const QUOTES = [
@@ -597,7 +601,7 @@ function renderAzi(){
   const xp=xpTotal(),b=beltOf(xp),nb=BELTS[b+1];
   $("beltBar").style.background=BELTS[b].c;
   $("beltName").textContent=BELTS[b].n;
-  $("beltNext").textContent= nb?`încă ${nb.xp-xp} XP până la ${nb.n.toLowerCase()}`:"Ai atins vârful. Respect, maestre.";
+  $("beltNext").textContent= nb?`încă ${nb.xp-xp} XP până la ${nb.n.charAt(0).toLowerCase()+nb.n.slice(1)}`:"Ai atins vârful. Respect, maestre.";
   $("xpChip").textContent=xp+" XP";
   $("xpFill").style.width= nb?((xp-BELTS[b].xp)/(nb.xp-BELTS[b].xp)*100)+"%":"100%";
   $("stStreak").textContent=streak();

@@ -1,4 +1,4 @@
-# 🥋 Kung-Fu Acasă
+# 🐉 Kung-Fu Acasă
 
 Aplicație web pentru antrenamentul de seară, acasă, **fără sărituri** (copiii dorm): poziții kung-fu (Ma Bu, Gong Bu, Xu Bu), lovituri lente controlate, forță cu greutatea corpului și abdomen. ~20–25 min/seară, sau varianta de 10 min pentru zilele grele.
 
