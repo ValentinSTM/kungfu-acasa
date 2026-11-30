@@ -159,7 +159,7 @@ svg.kf-media{object-fit:contain}
       <h1 id="greet">Bună seara, războinicule</h1>
       <div class="muted" id="dateTxt"></div>
     </div>
-    <div style="font-size:2rem">🥋</div>
+    <div style="font-size:2rem">🐉</div>
   </div>
 
   <div class="card">
@@ -301,7 +301,7 @@ svg.kf-media{object-fit:contain}
     <p>De aceea antrenamentele sunt moderate și se termină cu întinderi și respirație lentă. Ideal: termină pe la 21:30–21:45 dacă te culci după 22:30.</p>
   </details>
   <details>
-    <summary>🥋 De ce kung-fu?</summary>
+    <summary>☯️ De ce kung-fu?</summary>
     <p>Pozițiile de bază — Ma Bu (călăreț), Gong Bu (arc), Xu Bu (pisică) — sunt antrenament izometric excelent pentru picioare, fesieri și trunchi. Loviturile lente cu control lucrează echilibrul și abdomenul fără impact și fără zgomot.</p>
   </details>
   <details>
@@ -539,20 +539,20 @@ const QUOTES = [
 ];
 
 const BADGES = [
-  {id:"first",i:"🎌",n:"Primul pas",t:s=>s.sessions.length>=1},
+  {id:"first",i:"🏮",n:"Primul pas",t:s=>s.sessions.length>=1},
   {id:"s3",i:"🔥",n:"3 zile la rând",t:s=>bestStreak(s)>=3},
   {id:"s7",i:"🌋",n:"7 zile la rând",t:s=>bestStreak(s)>=7},
   {id:"s21",i:"🐲",n:"21 zile — obicei",t:s=>bestStreak(s)>=21},
   {id:"w5",i:"📅",n:"Săptămână 5/7",t:s=>bestWeek(s)>=5},
   {id:"n10",i:"💪",n:"10 antrenamente",t:s=>s.sessions.length>=10},
-  {id:"n30",i:"🏯",n:"30 antrenamente",t:s=>s.sessions.length>=30},
-  {id:"n100",i:"⛩️",n:"100 antrenamente",t:s=>s.sessions.length>=100},
+  {id:"n30",i:"🐅",n:"30 antrenamente",t:s=>s.sessions.length>=30},
+  {id:"n100",i:"🐉",n:"100 antrenamente",t:s=>s.sessions.length>=100},
   {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>beerFreeDays(s)>=7},
   {id:"beerwk",i:"🎯",n:"O săptămână sub țintă",t:s=>beerGoodWeeks(s)>=1},
   {id:"beer30",i:"🏆",n:"30 de seri fără bere",t:s=>beerFreeDays(s)>=30},
   {id:"waist1",i:"📏",n:"Prima măsurătoare",t:s=>s.waist.length>=1},
   {id:"waist3",i:"📉",n:"-3 cm talie",t:s=>s.waist.length>=2&&(s.waist[0].cm-Math.min(...s.waist.map(w=>w.cm)))>=3},
-  {id:"lvl3",i:"🥷",n:"Nivel Maestru",t:s=>s.level>=2},
+  {id:"lvl3",i:"🀄",n:"Nivel Maestru",t:s=>s.level>=2},
   {id:"flex10",i:"🧘",n:"10 sesiuni flexibilitate",t:s=>s.sessions.filter(x=>x.day==="flex").length>=10},
   {id:"sp1",i:"📐",n:"Prima măsurătoare sfoară",t:s=>(s.splits||[]).length>=1},
   {id:"spdone",i:"🤸",n:"Sfoara la podea!",t:s=>(s.splits||[]).some(x=>(x.f!=null&&x.f<=1)||(x.s!=null&&x.s<=1))}
@@ -759,7 +759,7 @@ $("remBtn").addEventListener("click",()=>{
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//KungFuAcasa//RO","CALSCALE:GREGORIAN","METHOD:PUBLISH",
     "BEGIN:VEVENT","UID:kungfu-acasa-"+Date.now()+"@valentinstm.github.io","DTSTAMP:"+stamp,
     "DTSTART;TZID="+tz+":"+ymd+"T"+hh+mm+"00","DTEND;TZID="+tz+":"+ymd+"T"+eh+em+"00",
-    "RRULE:FREQ=DAILY","SUMMARY:🥋 Kung-Fu Acasă – antrenamentul de seară",
+    "RRULE:FREQ=DAILY","SUMMARY:🐉 Kung-Fu Acasă – antrenamentul de seară",
     "DESCRIPTION:20–25 min. Deschide aplicația: "+url,"URL:"+url,
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Timpul pentru antrenament!","TRIGGER:PT0M","END:VALARM",
     "END:VEVENT","END:VCALENDAR"].join("\r\n");
