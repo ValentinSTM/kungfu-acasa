@@ -76,6 +76,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .cal .beer{box-shadow:inset 0 -3px 0 var(--gold)}
 .cal .drank{box-shadow:inset 0 -3px 0 var(--red)}
 .beer-ctl{display:flex;align-items:center;gap:10px}
+.tp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tp:last-child{border-bottom:0}
+.tp .rec{font-size:.78rem;color:var(--mut)}
+.tp .beer-ctl button{width:38px;height:38px}
+.tp .beer-ctl .n{min-width:52px;font-size:1.15rem}
 .beer-ctl button{width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:1.4rem;font-weight:700}
 .beer-ctl .n{min-width:44px;text-align:center;font-size:1.6rem;font-weight:800}
 .beer-week{height:10px;background:var(--bg2);border-radius:8px;overflow:hidden;margin-top:10px}
@@ -225,6 +230,13 @@ svg.kf-media{object-fit:contain}
   <h2>Nivelul tău</h2>
   <div class="lvl" id="lvlPick"></div>
   <p class="muted" id="lvlInfo" style="margin-top:8px"></p>
+  <div class="card" style="margin-top:10px">
+    <div class="row between"><b>⚙️ Timpii nivelului <span id="lvlCustomTag" class="chip" style="display:none">modificat</span></b></div>
+    <div id="lvlTimes" style="margin-top:8px"></div>
+    <p class="muted" id="lvlWarn" style="margin-top:8px;color:var(--gold)"></p>
+    <button class="btn sec small" id="lvlReset" style="margin-top:8px">↺ Revino la valorile recomandate</button>
+    <p class="muted" style="margin-top:10px;font-size:.85rem">Recomandări pentru începători peste 40 de ani: la început, odihna cel puțin egală cu lucrul. Crește întâi lucrul, apoi scade odihna, câte puțin pe săptămână. Dacă ai amețeli, dureri în piept sau respiri atât de greu încât nu poți vorbi, oprește-te. Dacă ai probleme cu inima sau tensiunea, întreabă medicul înainte să mărești intensitatea.</p>
+  </div>
 
   <h2>Zilele</h2>
   <div id="dayList"></div>
@@ -372,7 +384,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.8</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.9</p>
 </section>
 </main>
 
@@ -435,8 +447,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=2.8"></script>
-<script src="media.js?v=2.8"></script>
+<script src="anim.js?v=2.9"></script>
+<script src="media.js?v=2.9"></script>
 
 <script>
 "use strict";
@@ -519,10 +531,20 @@ const DAYN = ["Duminică","Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă"
 const DAYS = ["D","L","Ma","Mi","J","V","S"];
 
 const LEVELS = [
-  {n:"Ucenic",w:30,r:30,rounds:2,info:"30 s lucru / 30 s pauză, 2 runde. Primele 2–3 săptămâni."},
-  {n:"Discipol",w:40,r:20,rounds:3,info:"40 s lucru / 20 s pauză, 3 runde. Când nivelul 1 pare ușor."},
-  {n:"Maestru",w:45,r:15,rounds:3,info:"45 s lucru / 15 s pauză, 3 runde + variante grele."}
+  {n:"Ucenic",w:30,r:30,rr:60,t:15,ts:8,rounds:2,info:"Primele 2–3 săptămâni. Odihna egală cu lucrul: inima și articulațiile se obișnuiesc treptat."},
+  {n:"Discipol",w:40,r:20,rr:60,t:10,ts:5,rounds:3,info:"Când nivelul Ucenic pare ușor 3 antrenamente la rând."},
+  {n:"Maestru",w:45,r:15,rr:45,t:10,ts:5,rounds:3,info:"Intensitate mare. Doar dacă te simți bine și dormi suficient."}
 ];
+const TPARAMS=[
+  {k:"w",n:"Lucru pe exercițiu",u:"s",min:15,max:90,st:5},
+  {k:"r",n:"Odihnă între exerciții",u:"s",min:5,max:120,st:5},
+  {k:"rr",n:"Odihnă între runde",u:"s",min:15,max:180,st:15},
+  {k:"t",n:"Odihnă la încălzire / revenire",u:"s",min:0,max:60,st:5},
+  {k:"ts",n:"Schimbarea părții",u:"s",min:0,max:20,st:1},
+  {k:"rounds",n:"Runde",u:"",min:1,max:5,st:1}
+];
+function curL(i){ i=i??S.level; return {...LEVELS[i],...((S.custom||{})[i]||{})}; }
+function isCustom(i){ i=i??S.level; const c=(S.custom||{})[i]; return !!c&&Object.keys(c).some(k=>c[k]!==LEVELS[i][k]); }
 
 const BELTS = [
   {n:"Eșarfa albă 白",xp:0,c:"#f2f2f2"},
@@ -629,7 +651,7 @@ function renderAzi(){
     html+=`<div class="wd ${set.has(k)?"done":""} ${k===today()?"today":""}">${lab}<i>${set.has(k)?"✓":WK[d.getDay()].i}</i></div>`}
   $("weekDots").innerHTML=html;
   // antrenamentul zilei
-  const w=WK[now.getDay()],L=LEVELS[S.level];
+  const w=WK[now.getDay()],L=curL();
   $("todayChip").textContent="Azi · "+DAYN[now.getDay()];
   $("lvlChip").textContent="Nivel "+(S.level+1)+" · "+L.n;
   $("todayIcon").textContent=w.i;$("todayName").textContent=w.n;$("todayDesc").textContent=w.d;
@@ -641,7 +663,7 @@ function renderAzi(){
   renderBeer();
   const fm=Math.round(dur(buildSteps("flex",false))/60),lastSp=(S.splits||[])[S.splits.length-1];
   $("flexMeta").textContent=`~${fm} min · 3–5×/săpt.`+(lastSp?` · ultima: sfoară ${lastSp.f??"–"} cm, spagat ${lastSp.s??"–"} cm`:"");
-  $("nanMeta").textContent=`~${Math.round(dur(buildSteps("nan",false))/60)} min · ${LEVELS[S.level].rounds} runde · oricând`;
+  $("nanMeta").textContent=`~${Math.round(dur(buildSteps("nan",false))/60)} min · ${curL().rounds} runde · oricând`;
   if(!flexMounted&&document.getElementById("v-azi").classList.contains("on")){KFMedia.show($("flexPrev"),"sfoara");KFMedia.show($("nanPrev"),"nqtigru");flexMounted=true}
   const dayN=Math.floor(now/864e5);
   $("quote").textContent=QUOTES[dayN%QUOTES.length];
@@ -651,7 +673,15 @@ let flexMounted=false;
 /* ================== PROGRAM ================== */
 function renderProgram(){
   $("lvlPick").innerHTML=LEVELS.map((l,i)=>`<button class="${i===S.level?"on":""}" data-l="${i}"><b>${i+1}</b>${l.n}</button>`).join("");
-  $("lvlInfo").textContent=LEVELS[S.level].info;
+  const L=curL(), D=LEVELS[S.level];
+  $("lvlInfo").textContent=`${L.w} s lucru / ${L.r} s odihnă, ${L.rounds} runde. ${D.info}`;
+  $("lvlTimes").innerHTML=TPARAMS.map(p=>`<div class="tp"><div><div>${p.n}</div><div class="rec">recomandat: ${D[p.k]}${p.u?" "+p.u:""}</div></div><div class="beer-ctl"><button data-k="${p.k}" data-d="-1">−</button><div class="n" style="${L[p.k]!==D[p.k]?"color:var(--gold)":""}">${L[p.k]}${p.u?" "+p.u:""}</div><button data-k="${p.k}" data-d="1">+</button></div></div>`).join("");
+  $("lvlCustomTag").style.display=isCustom()?"inline-block":"none";
+  $("lvlReset").style.display=isCustom()?"block":"none";
+  const warn=[]; if(L.r<L.w*0.5) warn.push("Odihna e sub jumătate din timpul de lucru: e foarte intens.");
+  if(L.rr<45) warn.push("Între runde, lasă pulsul să coboare (recomandat ≥ 45 s).");
+  if(S.level===0&&L.r<L.w) warn.push("Ca Ucenic, odihna mai scurtă decât lucrul vine prea devreme.");
+  $("lvlWarn").textContent=warn.length?"⚠️ "+warn.join(" "):"";
   const order=[1,2,3,4,5,6,0,"nan","flex"],td=new Date().getDay();
   $("dayList").innerHTML=order.map(d=>{const w=WK[d];const m=Math.round(dur(buildSteps(d,false))/60);
     return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"||d==="nan"?"Oricând":DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
@@ -667,6 +697,12 @@ function openEx(k){const e=EX[k];$("mName").textContent=e.n;$("mDesc").textConte
   $("exModal").classList.add("on");KFMedia.show($("mAnim"),k)}
 $("mClose").addEventListener("click",()=>{$("exModal").classList.remove("on");$("mAnim").innerHTML=""});
 $("exModal").addEventListener("click",e=>{if(e.target.id==="exModal")$("mClose").click()});
+$("lvlTimes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  const p=TPARAMS.find(x=>x.k===b.dataset.k), L=curL();
+  const v=Math.min(p.max,Math.max(p.min,L[p.k]+(+b.dataset.d)*p.st));
+  S.custom=S.custom||{}; S.custom[S.level]={...(S.custom[S.level]||{}),[p.k]:v};
+  save();renderProgram();renderAzi()});
+$("lvlReset").addEventListener("click",()=>{if(S.custom)delete S.custom[S.level];save();renderProgram();renderAzi();toast("↺ Valorile recomandate au revenit")});
 $("lvlPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;save();renderProgram();renderAzi()});
 $("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;startWorkout(d==="flex"||d==="nan"?d:+d,false)});
 
@@ -813,15 +849,16 @@ function buildSteps(day,short){
   raw.forEach(x=>{
     const pv=out[out.length-1];
     if(pv&&pv.kind!=="rest"&&x.kind!=="rest"){
-      const sameEx=pv.k===x.k;
-      out.push({kind:"rest",n:"Pregătire",i:"💧",secs:sameEx?5:10,d:sameEx?"Schimbă partea.":"Respiră și pregătește poziția.",c:"",round:x.round,prep:true});
+      const sameEx=pv.k===x.k, L=curL(), sec=sameEx?L.ts:L.t;
+      if(sec<=0){ out.push(x); return; }
+      out.push({kind:"rest",n:"Pregătire",i:"💧",secs:sec,d:sameEx?"Schimbă partea.":"Respiră și pregătește poziția.",c:"",round:x.round,prep:true});
     }
     out.push(x);
   });
   return out;
 }
 function buildStepsRaw(day,short){
-  const w=WK[day],L=LEVELS[S.level],lvl=S.level,st=[];
+  const w=WK[day],L=curL(),lvl=S.level,st=[];
   if(w.flex){
     const hold=[30,45,60][lvl];
     ["mars","bratee","solduri"].forEach(k=>pushEx(st,k,short?20:30,"warm",lvl));
@@ -846,7 +883,7 @@ function buildStepsRaw(day,short){
       const e=EX[k];const ws=e.side?Math.round(L.w*0.75):L.w;
       pushEx(st,k,ws,"work",lvl,r);
       const last=idx===main.length-1&&r===rounds;
-      if(!last) st.push({kind:"rest",n:"Pauză",i:"💧",secs:idx===main.length-1?Math.max(L.r,45):(short?20:L.r),d:"Respiră. Bea o gură de apă.",c:"",round:r});
+      if(!last) st.push({kind:"rest",n:"Pauză",i:"💧",secs:idx===main.length-1?L.rr:(short?Math.min(L.r,20):L.r),d:"Respiră. Bea o gură de apă.",c:"",round:r});
     });
   }
   (short?["respiratie"]:COOL).forEach(k=>pushEx(st,k,k==="respiratie"?60:(EX[k].side?30:40),"cool",lvl));
@@ -869,7 +906,7 @@ function startWorkout(day,short){
 function showStep(announce){
   const s=P.steps[P.i];
   $("player").className="on "+s.kind+(P.paused?" paused":"");
-  $("pPhase").textContent=PH[s.kind]+(s.round&&s.kind!=="cool"&&s.kind!=="warm"&&!P.short&&LEVELS[S.level].rounds>1?" · runda "+s.round:"");
+  $("pPhase").textContent=PH[s.kind]+(s.round&&s.kind!=="cool"&&s.kind!=="warm"&&!P.short&&curL().rounds>1?" · runda "+s.round:"");
   const nxx=P.steps.slice(P.i+1).find(x=>x.kind!=="rest");
   const showK=s.kind==="rest"&&nxx?nxx.k:s.k, showSide=s.kind==="rest"&&nxx?nxx.side:s.side;
   if(P.shown!==showK+"|"+showSide){KFMedia.show($("pAnim"),showK||"pauza",{mirror:showSide==="R",speed:s.kind==="rest"?.8:1});P.shown=showK+"|"+showSide;}
