@@ -368,7 +368,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.4</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.5</p>
 </section>
 </main>
 
@@ -968,7 +968,11 @@ let tT=null;function toast(t){const el=$("toast");el.textContent=t;el.classList.
 
 /* ================== START ================== */
 renderAll();
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(hadSW&&!reloaded){reloaded=true;location.reload()} });
+  navigator.serviceWorker.register("sw.js").then(r=>{ r.update().catch(()=>{}); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") r.update().catch(()=>{}) }); }).catch(()=>{});
+}
 </script>
 </body>
 </html>
