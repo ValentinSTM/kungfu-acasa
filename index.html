@@ -126,6 +126,7 @@ svg.kf-media{object-fit:contain}
 #exModal.on{display:flex}
 #exModal .card{max-width:460px;width:100%;max-height:92vh;overflow:auto}
 
+.nan-card{background:linear-gradient(160deg,#2e1b16,#261f1b 60%);border-color:#4a2f2a}
 .flex-card{background:linear-gradient(160deg,#1b2a22,#261f1b 60%);border-color:#2f4a3a}
 .p-name{font-size:1.35rem;font-weight:800;line-height:1.2}
 .p-desc{color:var(--mut);font-size:.92rem}
@@ -190,6 +191,11 @@ svg.kf-media{object-fit:contain}
   <div class="card flex-card">
     <div class="row"><div class="ex-anim" id="flexPrev"></div><div><h3>🧘 Drumul spre sfoară</h3><div class="muted" id="flexMeta">Flexibilitate: sfoară + spagat</div></div></div>
     <button class="btn sec" id="flexBtn" style="margin-top:12px">▶ Flexibilitate</button>
+  </div>
+
+  <div class="card nan-card">
+    <div class="row"><div class="ex-anim" id="nanPrev"></div><div><h3>🐅 Nan Quan — Pumnul Sudului</h3><div class="muted" id="nanMeta">Stilul sudic, în varianta de seară</div></div></div>
+    <button class="btn sec" id="nanBtn" style="margin-top:12px">▶ Nan Quan</button>
   </div>
 
   <div class="card">
@@ -362,7 +368,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.3</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.4</p>
 </section>
 </main>
 
@@ -441,6 +447,9 @@ const EX = {
   balans:{n:"Balans picioare",i:"🦵",d:"Ține-te de perete, balansează piciorul înainte–înapoi, relaxat.",c:"Crește amplitudinea treptat.",side:1},
   // kung-fu
   mabu:{n:"Ma Bu — poziția călărețului",i:"🐴",d:"Picioare de 2 ori lățimea umerilor, vârfurile înainte. Coboară ca și cum ai călări un cal. Pumnii la șold.",c:"Spatele drept, genunchii împinși în afară.",lv:["Ma Bu înalt (șold peste genunchi)","Ma Bu mediu","Ma Bu jos (coapse aproape paralele)"]},
+  nqmabu:{n:"Ma Bu de Nan Quan (stilul sudic)",i:"🐴",d:"Mai larg și mai jos decât Ma Bu obișnuit. Tălpile «înfipte» în podea, pieptul ușor scobit, umerii lăsați. Stilul sudic stă jos și greu, ca o rădăcină.",c:"Respiră pe burtă, nu ridica umerii. Greutatea pe toată talpa.",lv:["Ma Bu sudic, înalt","Ma Bu sudic, mediu","Ma Bu sudic, jos (coapse paralele)"]},
+  nqpumni:{n:"Pumni Nan Quan cu suflu",i:"👊",d:"Din Ma Bu sudic: pumni scurți și explozivi, din șold, cu brațul care se întoarce ferm la șold. Strigătul din sală (发声 fā shēng) devine aici o expirație scurtă pe gură, «hss»: aceeași putere, fără zgomot.",c:"Lovitura pornește din tălpi și șold, nu din umăr. Blochează pumnul 1 secundă la final."},
+  nqtigru:{n:"Ghearele tigrului (虎爪 Hǔ Zhǎo)",i:"🐅",d:"Degetele îndoite ca o gheară, palma încordată. Împinge lent înainte, apoi trage înapoi ca și cum ai apuca și ai smulge. Mișcarea de bază din Hung Gar și Nan Quan.",c:"Încordează antebrațul la capăt. Expiră la împingere, inspiră la tragere."},
   mabupumni:{n:"Pumni drepți din Ma Bu",i:"👊",d:"Din poziția călărețului, lovește alternativ drept înainte, rotind pumnul la final. Celălalt pumn se trage la șold.",c:"Expiră la fiecare lovitură. Forța vine din trunchi."},
   gongbu:{n:"Gong Bu — poziția arcului",i:"🏹",d:"Pas lung înainte, genunchiul din față peste gleznă, piciorul din spate întins, călcâiul pe sol. Ține poziția.",c:"Șoldurile spre înainte, trunchiul vertical.",side:1},
   gongbupumni:{n:"Arc + pumn invers",i:"🥊",d:"Din Gong Bu, lovește cu pumnul opus piciorului din față, rotind șoldul. Revino, repetă.",c:"Rotește din talie, nu doar din braț.",side:1},
@@ -497,6 +506,7 @@ const WK = {
   5:{n:"Furtuna Macaralei",i:"🕊️",d:"Kung-fu cardio + echilibru",main:["umbra","lovfata","palme","genunchi","mabupumni","catarator"]},
   6:{n:"Ziua Războinicului",i:"⚔️",d:"Tot corpul — cel mai bun din săptămână",main:["genu","mabupumni","flotari","lovfata","pod","umbra","plank"]},
   0:{n:"Ceaiul de Duminică",i:"🍵",d:"Recuperare: mobilitate, sfoară + qigong",recovery:true,main:["pisica","flexor","jumsfoara","fluture","figura4","porumbel","zhan","respiratie"]},
+  nan:{n:"Nan Quan — Pumnul Sudului",i:"🐅",d:"Stilul sudic: poziții joase, pumni scurți, gheara tigrului. Varianta de seară, fără sărituri și fără strigăte",main:["nqmabu","nqpumni","tranzitii","nqtigru","gongbupumni","xubu","lovfata","zhan"]},
   flex:{n:"Drumul spre sfoară",i:"🧘",d:"Flexibilitate: sfoară + spagat",flex:true,main:["balans","balanslat","flexor","jumsfoara","porumbel","fluture","pubu","straddle","sfoara","spagat"]}
 };
 const DYN = ["balans","balanslat"];
@@ -545,7 +555,7 @@ const BADGES = [
   {id:"s21",i:"🐲",n:"21 zile — obicei",t:s=>bestStreak(s)>=21},
   {id:"w5",i:"📅",n:"Săptămână 5/7",t:s=>bestWeek(s)>=5},
   {id:"n10",i:"💪",n:"10 antrenamente",t:s=>s.sessions.length>=10},
-  {id:"n30",i:"🐅",n:"30 antrenamente",t:s=>s.sessions.length>=30},
+  {id:"n30",i:"🐼",n:"30 antrenamente",t:s=>s.sessions.length>=30},
   {id:"n100",i:"🐉",n:"100 antrenamente",t:s=>s.sessions.length>=100},
   {id:"beer7",i:"🍵",n:"7 seri fără bere",t:s=>beerFreeDays(s)>=7},
   {id:"beerwk",i:"🎯",n:"O săptămână sub țintă",t:s=>beerGoodWeeks(s)>=1},
@@ -553,6 +563,7 @@ const BADGES = [
   {id:"waist1",i:"📏",n:"Prima măsurătoare",t:s=>s.waist.length>=1},
   {id:"waist3",i:"📉",n:"-3 cm talie",t:s=>s.waist.length>=2&&(s.waist[0].cm-Math.min(...s.waist.map(w=>w.cm)))>=3},
   {id:"lvl3",i:"🀄",n:"Nivel Maestru",t:s=>s.level>=2},
+  {id:"nan5",i:"🐅",n:"5 antrenamente Nan Quan",t:s=>s.sessions.filter(x=>x.day==="nan").length>=5},
   {id:"flex10",i:"🧘",n:"10 sesiuni flexibilitate",t:s=>s.sessions.filter(x=>x.day==="flex").length>=10},
   {id:"sp1",i:"📐",n:"Prima măsurătoare sfoară",t:s=>(s.splits||[]).length>=1},
   {id:"spdone",i:"🤸",n:"Sfoara la podea!",t:s=>(s.splits||[]).some(x=>(x.f!=null&&x.f<=1)||(x.s!=null&&x.s<=1))}
@@ -625,7 +636,8 @@ function renderAzi(){
   renderBeer();
   const fm=Math.round(dur(buildSteps("flex",false))/60),lastSp=(S.splits||[])[S.splits.length-1];
   $("flexMeta").textContent=`~${fm} min · 3–5×/săpt.`+(lastSp?` · ultima: sfoară ${lastSp.f??"–"} cm, spagat ${lastSp.s??"–"} cm`:"");
-  if(!flexMounted&&document.getElementById("v-azi").classList.contains("on")){KFMedia.show($("flexPrev"),"sfoara");flexMounted=true}
+  $("nanMeta").textContent=`~${Math.round(dur(buildSteps("nan",false))/60)} min · ${LEVELS[S.level].rounds} runde · oricând`;
+  if(!flexMounted&&document.getElementById("v-azi").classList.contains("on")){KFMedia.show($("flexPrev"),"sfoara");KFMedia.show($("nanPrev"),"nqtigru");flexMounted=true}
   const dayN=Math.floor(now/864e5);
   $("quote").textContent=QUOTES[dayN%QUOTES.length];
 }
@@ -635,9 +647,9 @@ let flexMounted=false;
 function renderProgram(){
   $("lvlPick").innerHTML=LEVELS.map((l,i)=>`<button class="${i===S.level?"on":""}" data-l="${i}"><b>${i+1}</b>${l.n}</button>`).join("");
   $("lvlInfo").textContent=LEVELS[S.level].info;
-  const order=[1,2,3,4,5,6,0,"flex"],td=new Date().getDay();
+  const order=[1,2,3,4,5,6,0,"nan","flex"],td=new Date().getDay();
   $("dayList").innerHTML=order.map(d=>{const w=WK[d];const m=Math.round(dur(buildSteps(d,false))/60);
-    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"?"Oricând":DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
+    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"||d==="nan"?"Oricând":DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
   if(!document.getElementById("v-program").classList.contains("on"))return;
   const used=[...new Set(Object.values(WK).flatMap(w=>w.main).concat(WARM,COOL))];
   $("exList").innerHTML=used.map(k=>{const e=EX[k];
@@ -651,7 +663,7 @@ function openEx(k){const e=EX[k];$("mName").textContent=e.n;$("mDesc").textConte
 $("mClose").addEventListener("click",()=>{$("exModal").classList.remove("on");$("mAnim").innerHTML=""});
 $("exModal").addEventListener("click",e=>{if(e.target.id==="exModal")$("mClose").click()});
 $("lvlPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;save();renderProgram();renderAzi()});
-$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;startWorkout(d==="flex"?"flex":+d,false)});
+$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;startWorkout(d==="flex"||d==="nan"?d:+d,false)});
 
 /* ================== PROGRES ================== */
 function renderProgres(){
@@ -934,6 +946,7 @@ $("doneOk").addEventListener("click",()=>{$("done").classList.remove("on");rende
 $("startBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),false));
 $("shortBtn").addEventListener("click",()=>startWorkout(new Date().getDay(),true));
 $("flexBtn").addEventListener("click",()=>startWorkout("flex",false));
+$("nanBtn").addEventListener("click",()=>startWorkout("nan",false));
 
 function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.t(S)){S.badges.push(b.id);toast("🏅 Insignă nouă: "+b.n)}});save()}
 
