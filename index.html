@@ -131,8 +131,16 @@ svg.kf-media{object-fit:contain}
 .p-side{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:.75rem;color:var(--gold);background:#14100ecc;padding:2px 8px;border-radius:8px}
 .ex-anim{width:96px;height:54px;flex-shrink:0;background:#0d0b0a;border-radius:10px;border:1px solid var(--line);overflow:hidden}
 .list .item.tap{cursor:pointer}
-#exModal{position:fixed;inset:0;background:#000d;z-index:35;display:none;align-items:center;justify-content:center;padding:18px}
+#exModal{position:fixed;inset:0;background:#000d;z-index:38;display:none;align-items:center;justify-content:center;padding:18px}
 #exModal.on{display:flex}
+#pvModal{position:fixed;inset:0;background:#000d;z-index:36;display:none;align-items:flex-end;justify-content:center;padding:12px}
+#pvModal.on{display:flex}
+#pvModal .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.pv-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.pv-row span:last-child{color:var(--mut);white-space:nowrap}
+#cdown{position:fixed;inset:0;background:#000e;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#cdown.on{display:flex}
+#cdN{font-size:7rem;font-weight:900;color:var(--gold);line-height:1}
 #dayModal{position:fixed;inset:0;background:#000d;z-index:36;display:none;align-items:flex-end;justify-content:center;padding:12px}
 #dayModal.on{display:flex}
 #dayModal .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
@@ -381,6 +389,20 @@ svg.kf-media{object-fit:contain}
     <div class="toggle"><div><b>🗣 Voce</b><div class="muted">Citește numele exercițiului (dacă telefonul are voce română)</div></div><div class="sw" id="swVoice"></div></div>
   </div>
 
+  <h2>🎵 Muzică pentru antrenament</h2>
+  <div class="card">
+    <p class="muted" style="margin-bottom:10px">Alege aplicația ta de muzică. Butonul 🎵 din antrenament o deschide; pornești playlistul și revii aici cu „Înapoi”.</p>
+    <div class="row wrap" id="musPick" style="gap:8px">
+      <button class="btn small sec" data-m="ytm">YouTube Music</button>
+      <button class="btn small sec" data-m="spotify">Spotify</button>
+      <button class="btn small sec" data-m="yt">YouTube</button>
+      <button class="btn small sec" data-m="custom">Link propriu</button>
+      <button class="btn small sec" data-m="off">Fără</button>
+    </div>
+    <input id="musUrl" type="url" placeholder="Lipește linkul playlistului (opțional)" style="display:none;margin-top:10px;width:100%;font:inherit;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px">
+    <p class="muted" id="musNow" style="margin-top:8px;font-size:.85rem"></p>
+  </div>
+
   <h2>Memento zilnic</h2>
   <div class="card">
     <p class="muted" style="margin-bottom:10px">Pune în calendarul telefonului un eveniment zilnic, cu alarmă. Telefonul îți va suna la ora aleasă, chiar dacă aplicația e închisă.</p>
@@ -400,7 +422,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v3.2</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v3.3</p>
 </section>
 </main>
 
@@ -413,7 +435,7 @@ svg.kf-media{object-fit:contain}
 
 <!-- ===== PLAYER ===== -->
 <div id="player">
-  <div class="p-top"><span id="pTitle">Antrenament</span><span id="pCount">1/20</span><button id="pClose" style="font-size:1.4rem;padding:4px 8px">✕</button></div>
+  <div class="p-top"><span id="pTitle">Antrenament</span><span id="pCount">1/20</span><button id="pMusic" style="font-size:1.3rem;padding:4px 8px;display:none">🎵</button><button id="pClose" style="font-size:1.4rem;padding:4px 8px">✕</button></div>
   <div class="p-prog"><div id="pProg"></div></div>
   <div class="p-mid" id="pMid">
     <div class="p-phase" id="pPhase">Încălzire</div>
@@ -433,6 +455,23 @@ svg.kf-media{object-fit:contain}
     <button class="main" id="pPlay">⏸ Pauză</button>
     <button id="pSkip">⏭</button>
   </div>
+</div>
+
+<div id="pvModal">
+  <div class="card">
+    <div class="row between"><h2 id="pvTitle" style="margin:0">Program</h2><button class="btn small sec" id="pvClose">✕</button></div>
+    <p class="muted" id="pvMeta" style="margin-top:6px"></p>
+    <div id="pvList"></div>
+    <p class="muted" style="font-size:.8rem;margin-top:8px">Atinge un exercițiu ca să vezi clipul.</p>
+    <button class="btn" id="pvStart" style="margin-top:12px">▶ Începe antrenamentul</button>
+  </div>
+</div>
+
+<div id="cdown">
+  <div class="muted" id="cdTitle"></div>
+  <div id="cdN">3</div>
+  <div class="muted">Ia poziția… 🧘</div>
+  <button class="btn sec" id="cdCancel" style="min-width:200px">✕ Anulează</button>
 </div>
 
 <div id="dayModal">
@@ -497,8 +536,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=3.2"></script>
-<script src="media.js?v=3.2"></script>
+<script src="anim.js?v=3.3"></script>
+<script src="media.js?v=3.3"></script>
 
 <script>
 "use strict";
@@ -734,7 +773,7 @@ function renderProgram(){
   $("lvlWarn").textContent=warn.length?"⚠️ "+warn.join(" "):"";
   const order=[1,2,3,4,5,6,0,"nan","flex"],td=new Date().getDay();
   $("dayList").innerHTML=order.map(d=>{const w=WK[d];const m=Math.round(dur(buildSteps(d,false))/60);
-    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"||d==="nan"?"Oricând":DAYN[d]} — ${w.n}</b><br><span class="muted">${w.d} · ~${m} min</span></span><span>▶</span></button>`}).join("");
+    return `<button class="daybtn ${d===td?"cur":""}" data-d="${d}"><span class="ico">${w.i}</span><span style="flex:1"><b>${d==="flex"||d==="nan"?"Oricând":DAYN[d]} — ${w.n}</b>${d===td?' <span class="chip">azi</span>':d===(td+1)%7?' <span class="chip">mâine</span>':""}<br><span class="muted">${w.d} · ~${m} min</span></span><span class="muted">👁</span></button>`}).join("");
   if(!document.getElementById("v-program").classList.contains("on"))return;
   const used=[...new Set(Object.values(WK).flatMap(w=>w.main).concat(WARM,COOL))];
   $("exList").innerHTML=used.map(k=>{const e=EX[k];
@@ -754,7 +793,25 @@ $("lvlTimes").addEventListener("click",e=>{const b=e.target.closest("button");if
   save();renderProgram();renderAzi()});
 $("lvlReset").addEventListener("click",()=>{if(S.custom)delete S.custom[S.level];save();renderProgram();renderAzi();toast("↺ Valorile recomandate au revenit")});
 $("lvlPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.level=+b.dataset.l;save();renderProgram();renderAzi()});
-$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;startWorkout(d==="flex"||d==="nan"?d:+d,false)});
+$("dayList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.d;openPreview(d==="flex"||d==="nan"?d:+d,false)});
+/* ---- previzualizare ---- */
+let pvDay=null,pvShort=false;
+function openPreview(day,short){
+  pvDay=day;pvShort=short;const w=WK[day],st=buildSteps(day,short),L=curL();
+  $("pvTitle").textContent=`${w.i} ${w.n}${short?" · scurt":""}`;
+  const timed=!w.flex&&!w.recovery;
+  $("pvMeta").textContent=`⏱ ~${Math.round(dur(st)/60)} min`+(timed&&!short?` · ${L.rounds} runde · ${L.w} s lucru / ${L.r} s odihnă`:"")+` · nivel ${L.n}`;
+  const grp={warm:[],work:[],cool:[]};const seen=new Set();
+  st.forEach(x=>{if(x.kind==="rest")return;const key=x.kind+"|"+x.k;if(x.kind==="work"&&x.round>1)return;if(seen.has(key))return;seen.add(key);
+    const n=st.filter(y=>y.kind===x.kind&&y.k===x.k&&(x.kind!=="work"||y.round===1));grp[x.kind].push({n:x.n.replace(/ — (stânga|dreapta)$/,""),secs:n.reduce((a,y)=>a+y.secs,0),side:EX[x.k]&&EX[x.k].side,k:x.k})});
+  const sec=(t,a,extra)=>a.length?`<h3 style="margin-top:12px">${t}${extra||""}</h3>`+a.map(x=>`<div class="pv-row tap" data-k="${x.k}"><span>${x.n}${x.side?" ↔️":""}</span><span>${x.side?"2 × "+Math.round(x.secs/2):x.secs} s</span></div>`).join(""):"";
+  $("pvList").innerHTML=sec("🔥 Încălzire",grp.warm)+sec(timed?"🐉 Partea principală":"🧘 Exerciții",grp.work,timed&&!short&&L.rounds>1?` <span class="muted" style="font-size:.85rem">× ${L.rounds} runde</span>`:"")+sec("🌙 Revenire",grp.cool);
+  $("pvModal").classList.add("on");
+}
+$("pvClose").addEventListener("click",()=>$("pvModal").classList.remove("on"));
+$("pvModal").addEventListener("click",e=>{if(e.target.id==="pvModal")$("pvModal").classList.remove("on")});
+$("pvList").addEventListener("click",e=>{const r=e.target.closest("[data-k]");if(r&&EX[r.dataset.k])openEx(r.dataset.k)});
+$("pvStart").addEventListener("click",()=>{$("pvModal").classList.remove("on");startWorkout(pvDay,pvShort)});
 
 /* ================== PROGRES ================== */
 function renderProgres(){
@@ -945,7 +1002,14 @@ const dur=st=>st.reduce((a,s)=>a+s.secs,0);
 /* ================== PLAYER ================== */
 let P=null,tick=null,wakeLock=null;
 const PH={warm:"Încălzire",work:"Lucru",rest:"Odihnă",cool:"Revenire"};
+let cdT=null;
 function startWorkout(day,short){
+  unlockAudio();KFMedia.warm();
+  let n=3;$("cdN").textContent=n;$("cdTitle").textContent=WK[day].i+" "+WK[day].n+(short?" · scurt":"");$("cdown").classList.add("on");beep(660,.1);
+  clearInterval(cdT);cdT=setInterval(()=>{n--;if(n>0){$("cdN").textContent=n;beep(660,.1)}else{clearInterval(cdT);cdT=null;$("cdown").classList.remove("on");beginWorkout(day,short)}},1000);
+}
+$("cdCancel").addEventListener("click",()=>{clearInterval(cdT);cdT=null;$("cdown").classList.remove("on");toast("Anulat — nu s-a înregistrat nimic")});
+function beginWorkout(day,short){
   const steps=buildSteps(day,short);
   P={day,short,steps,i:0,left:steps[0].secs,endAt:Date.now()+steps[0].secs*1000,paused:false,startedAt:Date.now()};
   $("pTitle").textContent=WK[day].n+(short?" · scurt":"");
@@ -1129,8 +1193,25 @@ $("dmAdd").addEventListener("click",()=>{
 $("dmStTitle").addEventListener("click",async()=>{const t=stravaText(dmK);if(t)toast(await copyTxt(t.title)?"📋 Titlu copiat":"Nu am putut copia")});
 $("dmStDesc").addEventListener("click",async()=>{const t=stravaText(dmK);if(t)toast(await copyTxt(t.desc)?"📋 Descriere copiată":"Nu am putut copia")});
 
+/* ================== MUZICĂ ================== */
+const MUS={ytm:{n:"YouTube Music",u:"https://music.youtube.com/search?q=kung+fu+workout+music"},
+  spotify:{n:"Spotify",u:"https://open.spotify.com/search/kung%20fu%20workout"},
+  yt:{n:"YouTube",u:"https://www.youtube.com/results?search_query=kung+fu+training+music"}};
+function musUrl(){const m=S.music||{};if(!m.app||m.app==="off")return null;return (m.url&&m.url.startsWith("http"))?m.url:(MUS[m.app]?MUS[m.app].u:null)}
+function renderMusic(){const m=S.music||{};
+  document.querySelectorAll("#musPick button").forEach(b=>b.classList.toggle("on",b.dataset.m===(m.app||"off")));
+  $("musUrl").style.display=m.app&&m.app!=="off"?"block":"none";$("musUrl").value=m.url||"";
+  $("musNow").textContent=musUrl()?`Se deschide: ${m.url?"playlistul tău":MUS[m.app]?MUS[m.app].n+" (căutare muzică de antrenament kung-fu)":""}`:"Fără muzică.";
+  $("pMusic").style.display=musUrl()?"inline-block":"none";}
+$("musPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.music={app:b.dataset.m,url:(S.music&&S.music.app===b.dataset.m)?S.music.url:""};save();renderMusic()});
+$("musUrl").addEventListener("change",()=>{S.music=S.music||{};S.music.url=$("musUrl").value.trim();save();renderMusic()});
+$("pMusic").addEventListener("click",()=>{const u=musUrl();if(!u)return;if(P&&!P.paused)setPaused(true);window.open(u,"_blank");toast("Pornește muzica, apoi revino și apasă „Continuă”")});
+renderMusic();
+
 function finish(){
-  const mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
+  const realS=(Date.now()-P.startedAt)/1000, planS=dur(P.steps);
+  if(realS<Math.max(120,planS*0.3)){ stopPlayer(); toast(`Prea scurt (${Math.round(realS/60)} min) — nu l-am salvat. Îl poți adăuga din calendar.`); renderAll(); return; }
+  const mins=Math.max(1,Math.round(realS/60));
   const k=today();const first=!sessDays(S).has(k);
   const xp=P.short?20:(WK[P.day].flex?30:WK[P.day].recovery?25:50);
   const bonus=first?0:-Math.round(xp/2); // al doilea în aceeași zi = jumătate

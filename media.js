@@ -46,7 +46,8 @@
   }
 
   /* ---------- voce ---------- */
-  let queue = [], cur = null, onFail = null;
+  let queue = [], cur = null, onFail = null, tok = 0;
+  const VALIAS = { nqmabu: "mabu", nqpumni: "mabupumni" };
   const cache = {};
   function audioFor(k) {
     if (!cache[k]) { cache[k] = new Audio("media/voice/" + k + ".mp3"); cache[k].preload = "auto"; }
@@ -60,13 +61,17 @@
     try { a.currentTime = 0; } catch (e) {}
     a.volume = 0.9;
     a.onended = next;
-    const p = a.play();
-    if (p && p.catch) p.catch(() => { const f = onFail; stop(); if (f) f(); });
+    const my = tok, p = a.play();
+    // o redare întreruptă de un anunț nou (AbortError) nu trebuie să pornească vocea telefonului
+    if (p && p.catch) p.catch(err => { if (my !== tok || (err && err.name === "AbortError")) return; const f = onFail; stop(); if (f) f(); });
   }
-  function stop() { queue = []; if (cur) { try { cur.pause(); } catch (e) {} } cur = null; }
+  function stop() { tok++; queue = []; if (cur) { try { cur.pause(); } catch (e) {} } cur = null; }
   // keys: listă de chei; fallback: funcție apelată dacă vreo cheie lipsește sau redarea eșuează
   function say(keys, fallback) {
-    keys = keys.filter(Boolean);
+    keys = keys.filter(Boolean).map(k => VALIAS[k] || k);
+    const ok = keys.filter(k => aset.has(k));
+    // dacă lipsește doar o parte (ex. un nume nou), spunem restul cu aceeași voce, fără să trecem pe vocea telefonului
+    if (ok.length && ok.length < keys.length && ok.some(k => !k.startsWith("p_"))) keys = ok;
     if (!keys.length || keys.some(k => !aset.has(k))) { stop(); if (fallback) fallback(); return false; }
     stop(); onFail = fallback; queue = keys.slice(); next(); return true;
   }
