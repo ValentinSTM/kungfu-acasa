@@ -384,7 +384,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v2.9</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v3.0</p>
 </section>
 </main>
 
@@ -431,6 +431,15 @@ svg.kf-media{object-fit:contain}
       <button data-r="3"><div>🥵</div>Greu</button>
     </div>
     <p class="muted" id="rateHint" style="min-height:1.2em"></p>
+    <div style="margin-top:10px;padding:12px;border:1px solid #fc4c02;border-radius:14px;text-align:left">
+      <b style="color:#fc4c02">Strava</b> <span class="muted" style="font-size:.85rem">· textul e în engleză</span>
+      <div class="row wrap" style="margin-top:8px;gap:8px">
+        <button class="btn small sec" id="stTitle">📋 Copiază titlul</button>
+        <button class="btn small sec" id="stDesc">📋 Copiază descrierea</button>
+      </div>
+      <pre id="stPrev" style="white-space:pre-wrap;font:inherit;font-size:.8rem;color:var(--mut);margin-top:8px;max-height:120px;overflow:auto"></pre>
+      <p class="muted" style="font-size:.8rem;margin-top:4px">În Strava: deschide activitatea înregistrată cu ceasul → Editează → lipește titlul și descrierea. Tip de activitate: HIIT sau Workout.</p>
+    </div>
     <button class="btn" id="doneOk" style="margin-top:10px">Noapte bună 🌙</button>
   </div>
 </div>
@@ -447,8 +456,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=2.9"></script>
-<script src="media.js?v=2.9"></script>
+<script src="anim.js?v=3.0"></script>
+<script src="media.js?v=3.0"></script>
 
 <script>
 "use strict";
@@ -991,6 +1000,41 @@ $("pClose").addEventListener("click",()=>{
 function stopPlayer(){clearInterval(tick);tick=null;P=null;$("player").classList.remove("on");$("pAnim").innerHTML="";releaseWake();KFMedia.stop();try{speechSynthesis.cancel()}catch(e){}}
 
 let lastRating=null,lastSession=null;
+/* ================== STRAVA (EN) ================== */
+const EN_EX={mars:"March in place",bratee:"Arm circles",solduri:"Hip circles",pisica:"Cat–cow",genusoare:"Easy squats",balans:"Leg swings",
+mabu:"Horse stance (Ma Bu)",nqmabu:"Southern horse stance (Nan Quan Ma Bu)",nqpumni:"Nan Quan punches with breath",nqtigru:"Tiger claws (Hu Zhao)",
+mabupumni:"Straight punches from horse stance",gongbu:"Bow stance (Gong Bu)",gongbupumni:"Bow stance + reverse punch",tranzitii:"Horse ↔ bow stance transitions",
+xubu:"Cat stance (Xu Bu)",lovfata:"Slow front kick",genunchi:"Knee strikes",umbra:"Kung-fu shadow boxing",palme:"Palm strikes",genu:"Squats",flotari:"Push-ups",
+fandari:"Reverse lunges",pod:"Glute bridge",perete:"Wall sit",dips:"Chair dips",superman:"Superman",plank:"Plank",lateral:"Side plank",deadbug:"Dead bug",
+birddog:"Bird dog",catarator:"Slow mountain climbers",genucot:"Standing knee-to-elbow",aplecare:"Forward fold",flexor:"Hip flexor stretch",copil:"Child's pose",
+figura4:"Figure-4 glute stretch",zhan:"Standing post (Zhan Zhuang)",respiratie:"Belly breathing",torsiune:"Supine twist",balanslat:"Side leg swings",
+jumsfoara:"Half split",porumbel:"Pigeon pose",fluture:"Butterfly stretch",pubu:"Drop stance (Pu Bu)",straddle:"Straddle fold",sfoara:"Front split (assisted)",spagat:"Side split (assisted)"};
+const EN_DAY={1:"Tiger Strength",2:"Dragon Fists",3:"Bamboo Core",4:"Oak Roots",5:"Crane Storm",6:"Warrior Day",0:"Sunday Tea (recovery)",nan:"Nan Quan – Southern Fist",flex:"Road to the Splits"};
+const EN_LVL=["Apprentice","Disciple","Master"];
+function stravaText(sess){
+  const w=WK[sess.day], L=curL(sess.level);
+  const ico=w&&w.i?w.i+" ":"🐉 ";
+  const title=`${ico}${EN_DAY[sess.day]||"Kung-fu workout"}${sess.short?" (short)":""} · Kung-Fu at Home`;
+  const main=w?(w.main||[]).map(k=>EN_EX[k]||k):[];
+  const eff={1:"Easy",2:"Just right",3:"Hard"}[sess.rating];
+  const lines=[
+    `Home kung-fu workout · Level: ${EN_LVL[sess.level]||"—"}`+(w&&!w.flex&&!w.recovery&&!sess.short?` (${L.rounds} rounds, ${L.w}s work / ${L.r}s rest)`:""),
+    `⏱ ${sess.mins} min · 🔥 ${streak()}-day streak`+(eff?` · Effort: ${eff}`:""),
+    main.length?`\n${w.flex||w.recovery?"Stretches":"Main set"}: ${main.join(", ")}.`:"",
+    w&&!w.flex&&!w.recovery?"Plus warm-up and cool-down stretching.":"",
+    `\nQuiet session after the kids' bedtime – no jumps 🌙`,
+    `#KungFu #Wushu${sess.day==="nan"?" #NanQuan":""} #HomeWorkout`
+  ].filter(Boolean);
+  return {title,desc:lines.join("\n")};
+}
+async function copyTxt(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok}
+}
+function renderStrava(){ if(!lastSession)return; const t=stravaText(lastSession); $("stPrev").textContent=t.title+"\n\n"+t.desc; }
+$("stTitle").addEventListener("click",async()=>{if(!lastSession)return;toast(await copyTxt(stravaText(lastSession).title)?"📋 Titlu copiat":"Nu am putut copia")});
+$("stDesc").addEventListener("click",async()=>{if(!lastSession)return;toast(await copyTxt(stravaText(lastSession).desc)?"📋 Descriere copiată":"Nu am putut copia")});
+
 function finish(){
   const mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
   const k=today();const first=!sessDays(S).has(k);
@@ -1006,10 +1050,11 @@ function finish(){
     `<br><span style="font-size:.9rem">Acum: un pahar de apă, duș cald, și la somn. 🌙</span>`;
   document.querySelectorAll("#rate button").forEach(b=>b.classList.remove("on"));$("rateHint").textContent="";
   $("done").classList.add("on");
+  renderStrava();
 }
 $("rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("#rate button").forEach(x=>x.classList.toggle("on",x===b));
-  const r=+b.dataset.r;if(lastSession){lastSession.rating=r;save()}
+  const r=+b.dataset.r;if(lastSession){lastSession.rating=r;save();renderStrava()}
   const recent=S.sessions.filter(s=>!s.short&&s.level===S.level&&s.rating).slice(-3);
   if(r===1&&recent.length>=3&&recent.every(s=>s.rating===1)&&S.level<2) $("rateHint").textContent="Ultimele 3 au fost ușoare — încearcă nivelul "+(S.level+2)+" din Program. 💪";
   else if(r===3&&S.level>0&&recent.length>=3&&recent.every(s=>s.rating===3)) $("rateHint").textContent="E OK să cobori un nivel câteva zile. Consecvența bate intensitatea.";
