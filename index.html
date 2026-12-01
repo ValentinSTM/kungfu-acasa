@@ -249,6 +249,15 @@ svg.kf-media{object-fit:contain}
 <section class="view" id="v-progres">
   <h1>Progresul tău</h1>
 
+  <div class="card" style="border-color:#fc4c02">
+    <b style="color:#fc4c02">Strava</b> <span class="muted" style="font-size:.85rem">· tot ce ai făcut azi, în engleză</span>
+    <div class="row wrap" style="margin-top:8px;gap:8px">
+      <button class="btn small sec" id="stTitle2">📋 Copiază titlul</button>
+      <button class="btn small sec" id="stDesc2">📋 Copiază descrierea</button>
+    </div>
+    <pre id="stPrev2" style="white-space:pre-wrap;font:inherit;font-size:.8rem;color:var(--mut);margin-top:8px;max-height:110px;overflow:auto"></pre>
+  </div>
+
   <h2>Ultimele 5 săptămâni</h2>
   <div class="card">
     <div class="cal" id="cal"></div>
@@ -384,7 +393,7 @@ svg.kf-media{object-fit:contain}
       <button class="btn small sec" id="resetBtn" style="color:var(--red)">Șterge tot</button>
     </div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v3.0</p>
+  <p class="muted" style="text-align:center;margin-top:16px">Kung-Fu Acasă · v3.1</p>
 </section>
 </main>
 
@@ -456,8 +465,8 @@ svg.kf-media{object-fit:contain}
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="anim.js?v=3.0"></script>
-<script src="media.js?v=3.0"></script>
+<script src="anim.js?v=3.1"></script>
+<script src="media.js?v=3.1"></script>
 
 <script>
 "use strict";
@@ -740,6 +749,7 @@ function renderProgres(){
   const xp=xpTotal(),b=beltOf(xp);
   $("beltList").innerHTML=BELTS.map((x,i)=>`<div class="item" style="opacity:${i<=b?1:.45}"><div class="beltbar" style="background:${x.c};margin-top:4px"></div><div style="flex:1"><b>${x.n}</b> <span class="muted">${x.xp} XP</span></div><div>${i<b?"✅":i===b?"👈":"🔒"}</div></div>`).join("");
   renderBeerProgress();
+  renderStrava();
   $("badges").innerHTML=BADGES.map(x=>`<div class="badge ${x.t(S)?"got":""}"><div>${x.i}</div>${x.n}</div>`).join("");
 }
 function lineChart(W,col){col=col||"#e6b450";
@@ -1011,29 +1021,39 @@ figura4:"Figure-4 glute stretch",zhan:"Standing post (Zhan Zhuang)",respiratie:"
 jumsfoara:"Half split",porumbel:"Pigeon pose",fluture:"Butterfly stretch",pubu:"Drop stance (Pu Bu)",straddle:"Straddle fold",sfoara:"Front split (assisted)",spagat:"Side split (assisted)"};
 const EN_DAY={1:"Tiger Strength",2:"Dragon Fists",3:"Bamboo Core",4:"Oak Roots",5:"Crane Storm",6:"Warrior Day",0:"Sunday Tea (recovery)",nan:"Nan Quan – Southern Fist",flex:"Road to the Splits"};
 const EN_LVL=["Apprentice","Disciple","Master"];
-function stravaText(sess){
-  const w=WK[sess.day], L=curL(sess.level);
-  const ico=w&&w.i?w.i+" ":"🐉 ";
-  const title=`${ico}${EN_DAY[sess.day]||"Kung-fu workout"}${sess.short?" (short)":""} · Kung-Fu at Home`;
+function stravaPart(x){
+  const w=WK[x.day], L=curL(x.level), timed=w&&!w.flex&&!w.recovery;
   const main=w?(w.main||[]).map(k=>EN_EX[k]||k):[];
-  const eff={1:"Easy",2:"Just right",3:"Hard"}[sess.rating];
+  return {w,timed,name:(EN_DAY[x.day]||"Kung-fu workout")+(x.short?" (short)":""),ico:w&&w.i?w.i:"🐉",
+    meta:`${x.mins} min`+(timed&&!x.short?`, ${L.rounds} rounds, ${L.w}s work / ${L.r}s rest`:""),
+    list:main.length?`${timed?"Main set":"Stretches"}: ${main.join(", ")}.`:""};
+}
+function stravaDayKey(){ const k=lastSession?lastSession.date:today(); if(S.sessions.some(x=>x.date===k))return k; const l=S.sessions[S.sessions.length-1]; return l?l.date:null; }
+function stravaText(dk){
+  const ss=S.sessions.filter(x=>x.date===dk); if(!ss.length) return null;
+  const parts=ss.map(stravaPart);
+  const r=Math.max(0,...ss.map(x=>x.rating||0)); const eff={1:"Easy",2:"Just right",3:"Hard"}[r];
+  const mins=ss.reduce((a,x)=>a+x.mins,0);
+  const title=parts.map(p=>p.ico+" "+p.name).join(" + ")+" · Kung-Fu at Home";
   const lines=[
-    `Home kung-fu workout · Level: ${EN_LVL[sess.level]||"—"}`+(w&&!w.flex&&!w.recovery&&!sess.short?` (${L.rounds} rounds, ${L.w}s work / ${L.r}s rest)`:""),
-    `⏱ ${sess.mins} min · 🔥 ${streak()}-day streak`+(eff?` · Effort: ${eff}`:""),
-    main.length?`\n${w.flex||w.recovery?"Stretches":"Main set"}: ${main.join(", ")}.`:"",
-    w&&!w.flex&&!w.recovery?"Plus warm-up and cool-down stretching.":"",
-    `\nQuiet session after the kids' bedtime – no jumps 🌙`,
-    `#KungFu #Wushu${sess.day==="nan"?" #NanQuan":""} #HomeWorkout`
-  ].filter(Boolean);
+    `Home kung-fu workout · Level: ${EN_LVL[ss[ss.length-1].level]||"—"}`,
+    `⏱ ${ss.length>1?ss.map(x=>x.mins).join(" + ")+" = ":""}${mins} min · 🔥 ${streak()}-day streak`+(eff?` · Effort: ${eff}`:""),
+    ""
+  ];
+  if(parts.length===1){ const p=parts[0]; lines.push(`${p.name} (${p.meta})`); if(p.list)lines.push(p.list); if(p.timed)lines.push("Plus warm-up and cool-down stretching."); }
+  else parts.forEach((p,i)=>{ lines.push(`Part ${i+1} – ${p.name} (${p.meta})`); if(p.list)lines.push(p.list); if(i<parts.length-1)lines.push(""); });
+  lines.push("","Quiet session after the kids' bedtime – no jumps 🌙",
+    `#KungFu #Wushu${ss.some(x=>x.day==="nan")?" #NanQuan":""}${ss.some(x=>x.day==="flex")?" #Flexibility":""} #HomeWorkout`);
   return {title,desc:lines.join("\n")};
 }
 async function copyTxt(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){
     const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok}
 }
-function renderStrava(){ if(!lastSession)return; const t=stravaText(lastSession); $("stPrev").textContent=t.title+"\n\n"+t.desc; }
-$("stTitle").addEventListener("click",async()=>{if(!lastSession)return;toast(await copyTxt(stravaText(lastSession).title)?"📋 Titlu copiat":"Nu am putut copia")});
-$("stDesc").addEventListener("click",async()=>{if(!lastSession)return;toast(await copyTxt(stravaText(lastSession).desc)?"📋 Descriere copiată":"Nu am putut copia")});
+function renderStrava(){ const t=stravaText(stravaDayKey()); const tx=t?t.title+"\n\n"+t.desc:"Încă nu ai niciun antrenament."; $("stPrev").textContent=tx; if($("stPrev2"))$("stPrev2").textContent=tx; }
+async function stCopy(kind){ const t=stravaText(stravaDayKey()); if(!t)return; toast(await copyTxt(t[kind])?(kind==="title"?"📋 Titlu copiat":"📋 Descriere copiată"):"Nu am putut copia"); }
+["stTitle","stTitle2"].forEach(id=>$(id).addEventListener("click",()=>stCopy("title")));
+["stDesc","stDesc2"].forEach(id=>$(id).addEventListener("click",()=>stCopy("desc")));
 
 function finish(){
   const mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
